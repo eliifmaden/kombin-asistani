@@ -1,0 +1,13 @@
+# Aşama 8 web sitesi (FastAPI). pip install -r requirements-web.txt
+# Yapay zekâ modeli kullanıcının tarayıcısında çalışır; sunucuya torch / transformers GEREKMEZ
+# (512 MB bellekli ücretsiz sunucular yeterli). Modeli hazırlamak için: tools/export_web_model.py
+numpy
+pillow
+pillow-heif
+requests
+icalendar
+recurring-ical-events
+google-auth-oauthlib
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart

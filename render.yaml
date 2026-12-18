@@ -1,0 +1,30 @@
+# Render "Blueprint": New → Blueprint → bu depoyu seçin. `sync: false` olan değerleri Render panelinde
+# siz girersiniz (gizli olanlar koda ya da bu dosyaya yazılmaz). Ayrıntı: YAYINLAMA.md
+services:
+  - type: web
+    name: kombin-asistani
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-web.txt
+    startCommand: python -m kombin.web
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: HOST
+        value: 0.0.0.0
+      - key: KOMBIN_WEB_DATA
+        value: /tmp/kombin
+      - key: KOMBIN_BUCKET
+        value: kombin
+      - key: KOMBIN_MODEL_ID          # tarayıcıda çalışan görüntü modeli (Hugging Face model deposu)
+        sync: false
+      - key: KOMBIN_PUBLIC_URL        # ör. https://kombin-asistani.onrender.com
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY        # herkese açık anahtar
+        sync: false
+      - key: SUPABASE_SERVICE_KEY     # GİZLİ
+        sync: false

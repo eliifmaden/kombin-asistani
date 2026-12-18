@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2328">
+<title>Kombin Asistanı</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👗</text></svg>">
+<link rel="stylesheet" href="/static/app.css?v=__V__">
+</head>
+<body>
+<header class="top">
+  <div class="brand">👗 Kombin Asistanı</div>
+  <button id="logout" class="link" hidden>Çıkış</button>
+</header>
+<div id="status" class="status"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- ============================================================ giriş -->
+<main id="login" class="view" hidden>
+  <section class="card narrow">
+    <h1>Hoş geldiniz</h1>
+    <p class="muted">Gardırobunuz yalnızca size özel saklanır. Devam etmek için giriş yapın.</p>
+    <form id="login-form" autocomplete="on">
+      <label>E-posta <input id="login-email" type="email" required autocomplete="email"></label>
+      <label>Şifre <input id="login-pass" type="password" required minlength="8" autocomplete="current-password"></label>
+      <button class="primary" type="submit" id="login-btn">Giriş yap</button>
+      <button class="ghost" type="button" id="signup-btn">Yeni hesap oluştur</button>
+      <button class="link" type="button" id="reset-btn">Şifremi unuttum</button>
+    </form>
+    <div id="login-msg" class="msg"></div>
+  </section>
+</main>
+
+<!-- ============================================================ uygulama -->
+<main id="app" class="view" hidden>
+
+  <!-- ---------------------------------------------------------- BUGÜN -->
+  <section id="tab-bugun" class="tab">
+    <div class="card">
+      <div class="row">
+        <label class="grow">Tarih <select id="t-date"></select></label>
+        <label>Çıkış <select id="t-start"></select></label>
+        <label>Dönüş <select id="t-end"></select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="t-auto" checked> Hava durumunu otomatik al (kayıtlı konum)</label>
+      <div id="t-manual" class="row" hidden>
+        <label>Hissedilen °C <input id="t-temp" type="number" value="15" min="-40" max="50"></label>
+        <label class="check"><input type="checkbox" id="t-unknown"> Bilmiyorum</label>
+        <label class="check"><input type="checkbox" id="t-rain"> Yağmur ☔</label>
+        <label class="check"><input type="checkbox" id="t-snow"> Kar ❄️</label>
+        <label>Rüzgâr km/sa <input id="t-wind" type="number" value="10" min="0" max="200"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Bugün nasıl giyinmek istiyorsunuz?</h2>
+      <div id="t-intents" class="chips"></div>
+      <div class="row">
+        <input id="t-itext" class="grow" placeholder="ör. Ofiste toplantım var ama rahat olsun">
+        <button id="t-parse" class="ghost">🧠 Anla</button>
+      </div>
+      <div id="t-imsg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Bugün neler var?</h2>
+      <label class="check"><input type="checkbox" id="t-cal"> 🗓️ Takvimimdeki etkinlikleri kullan</label>
+      <textarea id="t-events" rows="2" placeholder="Takvim bağlamadan da yazabilirsiniz: 09:30 toplantı, 19:30-23:00 düğün, 18:00 spor"></textarea>
+      <details>
+        <summary>Stil seçimi (amaç ya da takvimden stil gelmiyorsa)</summary>
+        <div id="t-styles" class="chips"></div>
+        <label>Stil başına kombin <select id="t-n"><option>1</option><option>2</option><option>3</option></select></label>
+      </details>
+    </div>
+
+    <div class="actions sticky">
+      <button id="t-go" class="primary">✨ Kombin öner</button>
+      <button id="t-fav" class="ghost">⭐ Favorilerimden</button>
+    </div>
+
+    <div id="t-out"></div>
+
+    <div id="t-panel" class="card" hidden>
+      <h2>Seçtiğiniz kombin</h2>
+      <select id="t-pick"></select>
+      <div class="row">
+        <button id="t-worn" class="ghost">✅ Bunu giydim</button>
+        <button id="t-addfav" class="ghost">⭐ Favorilere ekle</button>
+      </div>
+      <div id="fb-today"></div>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------- GARDIROP -->
+  <section id="tab-gardirop" class="tab" hidden>
+    <div class="card">
+      <h2>📸 Kıyafet ekle</h2>
+      <p class="muted">Her fotoğrafta <b>tek parça</b> olsun; düz bir zemine serin ya da asın, gün ışığında çekin.
+        Birden fazla fotoğraf seçebilirsiniz.</p>
+      <input id="w-files" type="file" accept="image/*,.heic,.heif" multiple>
+      <button id="w-analyze" class="primary">🔍 Analiz et</button>
+      <div id="w-amsg" class="msg"></div>
+      <div id="w-draftbox" hidden>
+        <select id="w-draft"></select>
+        <div class="draft">
+          <img id="w-img" alt="Yüklenen fotoğraf">
+          <div id="w-info" class="small"></div>
+        </div>
+        <div id="w-form"></div>
+        <button id="w-save" class="primary">💾 Gardıroba kaydet</button>
+        <div id="w-smsg" class="msg"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <label class="grow">Göster <select id="w-slot"></select></label>
+      </div>
+      <div id="w-summary" class="muted small"></div>
+      <div id="w-gallery"></div>
+    </div>
+
+    <details class="card">
+      <summary>✏️ Düzenle / sil</summary>
+      <select id="e-pick"></select>
+      <div id="e-form"></div>
+      <div class="row">
+        <button id="e-save" class="primary">Güncelle</button>
+        <button id="e-del" class="ghost">Gardıroptan kaldır</button>
+      </div>
+      <label class="check danger"><input type="checkbox" id="e-confirm"> Kalıcı silmeyi onaylıyorum (fotoğraf da silinir, geri alınamaz)</label>
+      <button id="e-hard" class="danger">Kalıcı sil</button>
+      <div id="e-msg" class="msg"></div>
+    </details>
+  </section>
+
+  <!-- ---------------------------------------------------------- GEÇMİŞ -->
+  <section id="tab-gecmis" class="tab" hidden>
+    <div class="seg" role="tablist">
+      <button data-sub="h" class="on">Geçmiş</button>
+      <button data-sub="f">⭐ Favoriler</button>
+      <button data-sub="s">📊 İstatistik</button>
+      <button data-sub="l">🧠 Öğrendiklerim</button>
+    </div>
+
+    <div id="sub-h" class="sub">
+      <div class="card">
+        <label>Son <select id="h-days"><option value="7">7 gün</option><option value="30" selected>30 gün</option><option value="90">90 gün</option><option value="365">1 yıl</option></select></label>
+        <select id="h-pick"></select>
+        <div class="row"><button id="h-del" class="ghost">🗑️ Kaydı sil</button></div>
+        <div id="h-msg" class="msg"></div>
+        <details>
+          <summary>💬 Seçili kayda geri bildirim ver</summary>
+          <div id="fb-wear"></div>
+        </details>
+        <details>
+          <summary>Öneri dışında giydiğim kombin</summary>
+          <div id="m-items" class="chips"></div>
+          <select id="m-date"></select>
+          <button id="m-save" class="ghost">✅ Giydim olarak kaydet</button>
+        </details>
+      </div>
+      <div id="h-out"></div>
+    </div>
+
+    <div id="sub-f" class="sub" hidden>
+      <div class="card">
+        <select id="f-pick"></select>
+        <div class="row">
+          <input id="f-note" class="grow" placeholder="Not, ör. Cuma ofis kombini" maxlength="200">
+          <button id="f-save" class="ghost">📝 Kaydet</button>
+        </div>
+        <button id="f-del" class="ghost">Favorilerden çıkar</button>
+        <div id="f-msg" class="msg"></div>
+      </div>
+      <div id="f-out"></div>
+    </div>
+
+    <div id="sub-s" class="sub" hidden>
+      <div class="card"><label>Son <select id="s-days"><option value="7">7 gün</option><option value="30" selected>30 gün</option><option value="90">90 gün</option><option value="365">1 yıl</option></select></label></div>
+      <div id="s-out"></div>
+    </div>
+
+    <div id="sub-l" class="sub" hidden>
+      <div class="card">
+        <select id="l-pick"></select>
+        <button id="l-del" class="ghost">🗑️ Sil (etkisi geri alınır)</button>
+        <label class="check danger"><input type="checkbox" id="l-confirm"> Eminim: tüm geri bildirimleri ve öğrenilenleri sil</label>
+        <button id="l-reset" class="danger">♻️ Sıfırla</button>
+        <div id="l-msg" class="msg"></div>
+      </div>
+      <div id="l-out"></div>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------- AYARLAR -->
+  <section id="tab-ayarlar" class="tab" hidden>
+    <div class="card">
+      <h2>📍 Konum</h2>
+      <p class="muted small">Hava durumu için Open-Meteo'ya yalnızca şehir adı ve koordinat gönderilir.</p>
+      <div class="row">
+        <input id="c-city" class="grow" placeholder="ör. İstanbul, Kadıköy">
+        <button id="c-search" class="ghost">🔎 Ara</button>
+      </div>
+      <select id="c-results" hidden></select>
+      <button id="c-save" class="primary" hidden>💾 Konumu kaydet</button>
+      <div id="c-msg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>🔁 Tekrar önleme</h2>
+      <label>Aynı kombin için bekleme (gün) <input id="r-days" type="number" min="0" max="365"></label>
+      <label class="check"><input type="checkbox" id="r-strict"> Katı mod: bekleme süresinde hiç önerme</label>
+      <label>Parça hassasiyeti <select id="r-level"></select></label>
+      <label>Favoriler için bekleme (gün) <input id="r-fav" type="number" min="0" max="365"></label>
+      <button id="r-save" class="ghost">💾 Kaydet</button>
+      <div id="r-msg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>🗓️ Takvim</h2>
+      <p class="muted small">Bağlantı yalnızca okur; etkinlik başlıkları kaydedilmez. Takvim bağlamak şart değil,
+        etkinlikleri "Bugün" sayfasına elle de yazabilirsiniz.</p>
+      <div id="g-status" class="small"></div>
+      <div class="row">
+        <label class="grow">Kaynak
+          <select id="g-source">
+            <option value="none">Kullanma</option>
+            <option value="ical">iCal gizli adresi</option>
+            <option value="google">Google Takvim</option>
+          </select></label>
+        <button id="g-save" class="ghost">💾 Kaydet</button>
+      </div>
+      <details>
+        <summary>iCal gizli adresi (Google Takvim, Outlook, Apple)</summary>
+        <p class="muted small">Google Takvim → Ayarlar → takviminiz → "iCal biçiminde gizli adres". Bu adres şifre gibidir;
+          yalnızca sizin özel alanınızda saklanır ve ekranda gösterilmez.</p>
+        <input id="g-ical" type="password" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" autocomplete="off">
+        <div class="row">
+          <button id="g-ical-save" class="primary">Kaydet</button>
+          <button id="g-ical-del" class="ghost">Adresi sil</button>
+        </div>
+      </details>
+      <div id="g-google" hidden>
+        <button id="g-connect" class="primary">🔗 Google Takvim'e bağlan</button>
+        <label class="check danger"><input type="checkbox" id="g-confirm"> Eminim: Google Takvim bağlantısını kaldır</label>
+        <button id="g-disc" class="danger">🔌 Bağlantıyı kaldır</button>
+      </div>
+      <button id="g-test" class="ghost">📅 Bugünü oku</button>
+      <div id="g-msg" class="msg"></div>
+      <div id="g-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>🔒 Hesap ve veriler</h2>
+      <p class="muted small">Tüm verileriniz (gardırop, fotoğraflar, geçmiş, öğrenilenler, takvim bağlantısı) kalıcı olarak silinir.</p>
+      <label class="check danger"><input type="checkbox" id="a-confirm"> Eminim, tüm verilerimi sil</label>
+      <button id="a-delete" class="danger">Verilerimi sil</button>
+      <div id="a-msg" class="msg"></div>
+      <p class="muted small" id="version"></p>
+    </div>
+  </section>
+</main>
+
+<nav id="nav" class="nav" hidden>
+  <button data-tab="bugun" class="on"><span>🌤️</span>Bugün</button>
+  <button data-tab="gardirop"><span>👚</span>Gardırop</button>
+  <button data-tab="gecmis"><span>🗓️</span>Geçmiş</button>
+  <button data-tab="ayarlar"><span>⚙️</span>Ayarlar</button>
+</nav>
+
+<script src="/static/app.js?v=__V__" type="module"></script>
+</body>
+</html>
