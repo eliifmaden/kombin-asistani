@@ -132,8 +132,8 @@ class History:
             """SELECT f.outfit_id, f.note, f.created_at, o.item_ids,
                       COUNT(w.id) AS times_worn, MAX(w.worn_date) AS last_worn
                FROM favorites f JOIN outfits o ON o.id = f.outfit_id
-               LEFT JOIN wear_history w ON w.outfit_id = f.outfit_id
-               GROUP BY f.outfit_id ORDER BY f.created_at DESC, f.outfit_id DESC""")
+               LEFT JOIN wear_history w ON w.outfit_id = f.outfit_id AND w.worn_date <= ?
+               GROUP BY f.outfit_id ORDER BY f.created_at DESC, f.outfit_id DESC""", (dt.date.today().isoformat(),))
         out = []
         for r in rows:
             ids = json.loads(r["item_ids"])
@@ -148,12 +148,13 @@ class History:
 
     # ------------------------------------------------------------------ istatistikler
     def _wear_rows(self, days: int | None):
+        today = dt.date.today()                 # ileri tarihe planlananlar henüz giyilmedi, sayılmaz
         sql = """SELECT w.worn_date, w.outfit_id, o.item_ids, w.accessory_ids FROM wear_history w
-                 JOIN outfits o ON o.id = w.outfit_id"""
+                 JOIN outfits o ON o.id = w.outfit_id WHERE w.worn_date <= ?"""
         if days is None:
-            return self.db.query(sql)
-        start = (dt.date.today() - dt.timedelta(days=days)).isoformat()
-        return self.db.query(sql + " WHERE w.worn_date >= ?", (start,))
+            return self.db.query(sql, (today.isoformat(),))
+        start = (today - dt.timedelta(days=days)).isoformat()
+        return self.db.query(sql + " AND w.worn_date >= ?", (today.isoformat(), start))
 
     def item_stats(self, days: int | None = None) -> list[dict]:
         """Her aktif parça için: kaç kez giyildi, en son ne zaman (days=None → tüm zamanlar)."""

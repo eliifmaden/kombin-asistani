@@ -172,6 +172,24 @@ class TestWeatherRecommendations(Base):
         ctx2, _ = build_context(wc, None)
         self.assertIn("Konum", ctx2.weather_note)
 
+    def test_http_errors_never_show_the_address(self):
+        """Canlı sitede görülen hata: 429 iletisi adres ve koordinatla birlikte karta yazılıyordu."""
+        from unittest import mock
+        from kombin.weather import FORECAST_URL, _default_http_get
+        import requests
+
+        def reply(code):
+            res = requests.Response()
+            res.status_code, res.url = code, FORECAST_URL + "?latitude=37.7"
+            return res
+        for code, tries in ((429, 1), (503, 2)):
+            with mock.patch("requests.get", side_effect=lambda *a, **k: reply(code)) as get:
+                with self.assertRaises(WeatherError) as err:
+                    _default_http_get(FORECAST_URL, {"latitude": 37.7})
+                self.assertNotIn("http", str(err.exception))
+                self.assertNotIn("37.7", str(err.exception))
+                self.assertEqual(get.call_count, tries)
+
 
 @unittest.skipUnless(os.environ.get("KOMBIN_LIVE_TESTS") == "1", "canlı API testi için KOMBIN_LIVE_TESTS=1")
 class TestLiveOpenMeteo(unittest.TestCase):

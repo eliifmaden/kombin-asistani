@@ -205,6 +205,10 @@ def pair_harmony(c1: str, c2: str) -> float:
     special = _SPECIAL_PAIRS.get(frozenset((c1, c2)))
     if special is not None:
         return special
+    from .fashion import color_harmony           # stil bilgisindeki 80 renk çifti (data/fashion/colors.json)
+    known = color_harmony(c1, c2) if c1 != c2 else None
+    if known is not None:
+        return known
     a, b = color_info(c1), color_info(c2)
     if c1 == c2:
         return 0.85 if a.neutral else 0.75          # ton sür ton

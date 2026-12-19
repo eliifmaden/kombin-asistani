@@ -16,13 +16,16 @@ from __future__ import annotations
 import datetime as dt
 import json
 from dataclasses import asdict, dataclass, field
+from urllib.parse import urlencode
 
 GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 HOURLY_VARS = ("temperature_2m", "apparent_temperature", "precipitation_probability", "precipitation",
                "snowfall", "weather_code", "wind_speed_10m", "wind_gusts_10m")
+OPTIONAL_VARS = ("relative_humidity_2m",)      # eski önbellekte bulunmayabilir
 MAX_FORECAST_DAYS = 15
 CACHE_TTL_MINUTES = 60
+STALE_OK = dt.timedelta(hours=24)    # servis yanıt vermezse bu kadar eski tahmin kullanılabilir
 
 RAIN_PROB_THRESHOLD = 50     # % — bu olasılığın üstünde "yağmurlu gün" say
 RAIN_MM_THRESHOLD = 1.0      # mm — ya da toplam yağış bunu geçerse
@@ -56,14 +59,17 @@ def _default_http_get(url: str, params: dict) -> dict:
         try:
             r = requests.get(url, params=params, timeout=10)
             if r.status_code == 400:
-                raise WeatherError(r.json().get("reason", "Geçersiz istek"))
+                raise WeatherError("geçersiz istek")
+            if r.status_code == 429:            # ücretsiz kota dolu: yinelemek durumu kötüleştirir
+                raise WeatherError("servis şu an yoğun")
             r.raise_for_status()
             return r.json()
         except WeatherError:
             raise
         except Exception as e:  # ağ hatası, zaman aşımı, 5xx
             last = e
-    raise WeatherError(f"Hava durumu servisine ulaşılamadı: {last}")
+    # İstisna metni adres ve koordinat içerir; kullanıcıya gösterilmez, yalnızca zincirde kalır.
+    raise WeatherError("servise ulaşılamadı") from last
 
 
 @dataclass
@@ -104,6 +110,7 @@ class DayWeather:
     gust_max: float
     code: int
     hourly: list = field(default_factory=list)   # [{hour, temp, feels, prob, code}]
+    humidity: float | None = None                # dışarıda olunan saatlerde ortalama bağıl nem (%)
 
     @property
     def description(self) -> str:
@@ -136,7 +143,7 @@ class DayWeather:
         return dict(temperature=round(self.design_temp, 1), rain=self.rain, snow=self.snow,
                     wind_kmh=self.wind_max, temp_min=self.feels_min, temp_max=self.feels_max,
                     precip_prob=self.precip_prob_max, weather_desc=self.description, city=self.location,
-                    sunny=self.sunny)
+                    sunny=self.sunny, humidity=self.humidity, start_hour=self.start_hour)
 
 
 def summarize_hourly(hourly: dict, date: dt.date, start_hour: int, end_hour: int, location: str) -> DayWeather:
@@ -146,7 +153,7 @@ def summarize_hourly(hourly: dict, date: dt.date, start_hour: int, end_hour: int
         ts = dt.datetime.fromisoformat(t)
         if ts.date() != date or not (start_hour <= ts.hour <= end_hour):
             continue
-        row = {k: (hourly.get(k) or [None] * (i + 1))[i] for k in HOURLY_VARS}
+        row = {k: (hourly.get(k) or [None] * (i + 1))[i] for k in HOURLY_VARS + OPTIONAL_VARS}
         if row["temperature_2m"] is None:
             continue
         row["hour"] = ts.hour
@@ -161,6 +168,7 @@ def summarize_hourly(hourly: dict, date: dt.date, start_hour: int, end_hour: int
     feels = [r["apparent_temperature"] if r["apparent_temperature"] is not None else r["temperature_2m"] for r in rows]
     feels_mean = sum(feels) / len(feels)
     codes = [int(c) for c in col("weather_code", 0)]
+    humid = [r["relative_humidity_2m"] for r in rows if r["relative_humidity_2m"] is not None]
     return DayWeather(
         date=date, location=location, start_hour=start_hour, end_hour=end_hour,
         temp_min=min(temps), temp_max=max(temps),
@@ -169,6 +177,7 @@ def summarize_hourly(hourly: dict, date: dt.date, start_hour: int, end_hour: int
         precip_prob_max=max(col("precipitation_probability")),
         precip_sum=sum(col("precipitation")), snow_sum=sum(col("snowfall")),
         wind_max=max(col("wind_speed_10m")), gust_max=max(col("wind_gusts_10m")),
+        humidity=sum(humid) / len(humid) if humid else None,
         code=max(codes),  # WMO kodlarında büyük sayı ≈ daha şiddetli hava
         hourly=[{"hour": r["hour"], "temp": r["temperature_2m"], "feels": f,
                  "prob": r["precipitation_probability"] or 0, "code": int(r["weather_code"] or 0)}
@@ -188,13 +197,14 @@ class WeatherClient:
                           "(key TEXT PRIMARY KEY, fetched_at TEXT NOT NULL, payload TEXT NOT NULL)")
 
     # ------------------------------------------------------------ önbellek
-    def _cache_get(self, key: str) -> dict | None:
+    def _cache_get(self, key: str, ttl: dt.timedelta | None = None) -> dict | None:
         now = dt.datetime.now()
-        if key in self._mem and now - self._mem[key][0] < self.ttl:
+        ttl = ttl or self.ttl
+        if key in self._mem and now - self._mem[key][0] < ttl:
             return self._mem[key][1]
         if self.db is not None:
             row = self.db.query_one("SELECT fetched_at, payload FROM weather_cache WHERE key = ?", (key,))
-            if row and now - dt.datetime.fromisoformat(row["fetched_at"]) < self.ttl:
+            if row and now - dt.datetime.fromisoformat(row["fetched_at"]) < ttl:
                 payload = json.loads(row["payload"])
                 self._mem[key] = (dt.datetime.fromisoformat(row["fetched_at"]), payload)
                 return payload
@@ -222,22 +232,65 @@ class WeatherClient:
                          timezone=r.get("timezone", "auto"))
                 for r in data.get("results", []) or []]
 
+    @staticmethod
+    def _key(loc: Location, date: dt.date) -> str:
+        return f"fc:{loc.latitude:.3f},{loc.longitude:.3f}:{date.isoformat()}"
+
+    @staticmethod
+    def _params(loc: Location, date: dt.date) -> dict:
+        return {"latitude": loc.latitude, "longitude": loc.longitude, "hourly": ",".join(HOURLY_VARS + OPTIONAL_VARS),
+                "timezone": loc.timezone or "auto", "start_date": date.isoformat(), "end_date": date.isoformat()}
+
+    def browser_url(self, loc: Location, date: dt.date) -> str | None:
+        """Web sitesi: tahmini kullanıcının tarayıcısının alacağı adres. Barındırma sunucusunun IP'si başka
+        sitelerle ortak olduğundan ücretsiz kota orada sık doluyor. Önbellekte taze veri varsa None."""
+        days = (date - dt.date.today()).days
+        if not -60 <= days <= MAX_FORECAST_DAYS or self._cache_get(self._key(loc, date)) is not None:
+            return None
+        return f"{FORECAST_URL}?{urlencode(self._params(loc, date))}"
+
+    def store_forecast(self, loc: Location, date: dt.date, data: dict) -> None:
+        """Tarayıcının getirdiği yanıtı denetleyip önbelleğe koyar (yalnızca o kullanıcının veritabanına)."""
+        hourly = data.get("hourly") if isinstance(data, dict) else None
+        times = hourly.get("time") if isinstance(hourly, dict) else None
+        if not isinstance(times, list) or not 1 <= len(times) <= 48:
+            raise WeatherError("beklenmeyen yanıt")
+        clean = {"time": [str(t)[:16] for t in times]}
+        try:
+            if any(dt.datetime.fromisoformat(t).date() != date for t in clean["time"]):
+                raise ValueError
+            for k in HOURLY_VARS + OPTIONAL_VARS:
+                col = hourly.get(k)
+                if col is None and k in OPTIONAL_VARS:
+                    continue
+                if not isinstance(col, list) or len(col) != len(times):
+                    raise ValueError
+                clean[k] = [None if v is None else float(v) for v in col]
+                if any(v is not None and not -1000 < v < 1000 for v in clean[k]):
+                    raise ValueError
+        except (ValueError, TypeError):
+            raise WeatherError("beklenmeyen yanıt") from None
+        self._cache_put(self._key(loc, date), {"hourly": clean})
+
     def forecast_raw(self, loc: Location, date: dt.date) -> dict:
         today = dt.date.today()
         if date > today + dt.timedelta(days=MAX_FORECAST_DAYS):
             raise WeatherError(f"En fazla {MAX_FORECAST_DAYS} gün sonrası için tahmin alınabilir")
         if date < today - dt.timedelta(days=60):
             raise WeatherError("60 günden eski tarihler için tahmin alınamaz")
-        key = f"fc:{loc.latitude:.3f},{loc.longitude:.3f}:{date.isoformat()}"
+        key = self._key(loc, date)
         cached = self._cache_get(key)
         if cached is not None:
             return cached
-        data = self.http_get(FORECAST_URL, {
-            "latitude": loc.latitude, "longitude": loc.longitude, "hourly": ",".join(HOURLY_VARS),
-            "timezone": loc.timezone or "auto", "start_date": date.isoformat(), "end_date": date.isoformat(),
-        })
-        if "hourly" not in data:
-            raise WeatherError(data.get("reason", "Beklenmeyen yanıt"))
+        try:
+            data = self.http_get(FORECAST_URL, self._params(loc, date))
+            if "hourly" not in data:
+                raise WeatherError("beklenmeyen yanıt")
+        except WeatherError:
+            stale = self._cache_get(key, STALE_OK)       # birkaç saatlik tahmin, mevsim ortalamasından iyidir
+            if stale is None:
+                raise
+            return stale
         self._cache_put(key, data)
         return data
 
@@ -272,7 +325,7 @@ def build_context(weather: WeatherClient, loc: Location | None, date: dt.date | 
         return Context(date=date, weather_note="Konum ayarlanmadı; mevsim ortalaması kullanıldı.", **extra), None
     try:
         dw = weather.day_weather(loc, date, start_hour, end_hour)
-    except WeatherError as e:
+    except WeatherError:
         return Context(date=date, city=loc.label,
-                       weather_note=f"Hava durumu alınamadı ({e}); mevsim ortalaması kullanıldı.", **extra), None
+                       weather_note="Hava durumu alınamadı; mevsim ortalaması kullanıldı.", **extra), None
     return Context(date=date, **dw.context_kwargs(), **extra), dw

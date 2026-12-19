@@ -41,16 +41,18 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .. import __version__
 from ..app import KombinApp, TodayForm, date_choices
 from ..colors import COLOR_NAMES
+from ..feedback import REASONS
 from ..intents import INTENTS
 from ..taxonomy import PATTERNS, SLOT_TR, STYLES, category_choices
 from ..ui_html import WEEKDAYS_TR
+from . import views as V
 from .storage import LocalStore, SupabaseStore, check_user_id
 
 STATIC = Path(__file__).parent / "static"
@@ -284,6 +286,11 @@ class TodayIn(BaseModel):
         return TodayForm(**self.model_dump())
 
 
+class ForecastIn(BaseModel):
+    date: str | None = None
+    data: dict
+
+
 class TextIn(BaseModel):
     text: str = Field("", max_length=2000)
 
@@ -310,6 +317,7 @@ class ItemIn(BaseModel):
     styles: list[str] = []
     warmth: int = Field(2, ge=0, le=5)
     formality: int = Field(2, ge=0, le=5)
+    details: dict[str, str] | None = None         # elle seçilen kesim / boy / kalıp / kumaş
 
 
 class ManualWearIn(BaseModel):
@@ -344,8 +352,7 @@ class IcalIn(BaseModel):
     url: str = Field("", max_length=2000)
 
 
-def _choices(pairs) -> list[dict]:
-    return [{"label": label, "value": value} for label, value in pairs]
+_choices = V.choices
 
 
 def _past_dates(days: int = 14) -> list[tuple[str, str]]:
@@ -412,7 +419,7 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
         bg.add_task(reg.push, c.uid)
 
     def msg(c: Ctx, text: str, **extra) -> dict:
-        return {"message": text, "status": c.app.status_line(), **extra}
+        return {"message": V.plain(text), "ok": V.is_ok(text), **extra}
 
     # ------------------------------------------------------------ sayfa ve genel bilgiler
     api.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -420,8 +427,10 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
         api.mount(f"/models/{browser_model['id']}", StaticFiles(directory=settings.model_dir), name="models")
 
     # CSS/JS adresine dosyaların özeti eklenir: güncellemeden sonra tarayıcı eski kopyayı kullanmaz.
+    # İkon seti sayfaya gömülür (ayrı istek yok, <use href="#i-..."> ile kullanılır).
     asset_v = hashlib.sha256(b"".join((STATIC / n).read_bytes() for n in ("app.css", "app.js"))).hexdigest()[:10]
-    index_html = (STATIC / "index.html").read_text(encoding="utf-8").replace("__V__", asset_v)
+    index_html = ((STATIC / "index.html").read_text(encoding="utf-8").replace("__V__", asset_v)
+                  .replace("<!--ICONS-->", (STATIC / "icons.svg").read_text(encoding="utf-8")))
 
     @api.get("/", include_in_schema=False)
     def index():
@@ -443,8 +452,8 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
         a = c.app
         p = a.repeat_prefs()
         return {
-            "status": a.status_line(),
-            "intents": [{"label": f"{v.icon} {v.tr}", "value": k, "help": v.help} for k, v in INTENTS.items()],
+            "intents": [{"label": v.tr, "value": k, "help": v.help, "icon": V.INTENT_ICON.get(k, "sparkle")}
+                        for k, v in INTENTS.items()],
             "styles": _choices((v[0], k) for k, v in STYLES.items()),
             "categories": _choices(category_choices()),
             "colors": COLOR_NAMES, "patterns": _choices((v[0], k) for k, v in PATTERNS.items()),
@@ -455,33 +464,56 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
                        "favorite_days": p.favorite_days, "text": p.describe_tr()},
             "dates": _choices(date_choices()), "past_dates": _choices(_past_dates()),
             "saved_intents": a.saved_intents(), "calendar_enabled": a.calendar_enabled(),
-            "location": a.location_label(), "google_enabled": settings.google_enabled,
+            "location": a.location_label(), "has_location": a.has_location(),
+            "google_enabled": settings.google_enabled, "counts": a.wardrobe.summary(),
         }
 
-    @api.get("/api/status")
-    def status(c: Ctx = Depends(ctx)):
-        return {"status": c.app.status_line()}
+    @api.get("/api/images/{item_id}")
+    def image(item_id: int, c: Ctx = Depends(ctx)):
+        """Parçanın fotoğrafı. Zemini tarayıcı siler; sonuç tarayıcı önbelleğinde kalır."""
+        with c.app._lock:
+            it = c.app.wardrobe.get(item_id)
+            path = c.app.wardrobe.image_abspath(it) if it else None
+        if path is None or not path.is_file():
+            raise HTTPException(404, "Fotoğraf bulunamadı.")
+        return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
 
     # ------------------------------------------------------------ bugün
-    def outfits_payload(c: Ctx, html_out: str) -> dict:
-        return {"html": html_out, "outfits": _choices(c.app.outfit_choices()), "status": c.app.status_line()}
+    def today(c: Ctx, body: TodayIn, bg: BackgroundTasks, favorites: bool) -> dict:
+        try:
+            result = c.app.today(body.form(), favorites)
+        except (ValueError, KeyError):
+            raise HTTPException(400, "Seçimlerden biri geçersiz.")
+        saved(c, bg)
+        return V.today(result)
 
     @api.post("/api/today/recommend")
     def recommend(body: TodayIn, bg: BackgroundTasks, c: Ctx = Depends(ctx)):
-        out = outfits_payload(c, c.app.recommend(body.form()))
-        saved(c, bg)
-        return out
+        return today(c, body, bg, False)
 
     @api.post("/api/today/favorites")
     def recommend_favorites(body: TodayIn, bg: BackgroundTasks, c: Ctx = Depends(ctx)):
-        out = outfits_payload(c, c.app.recommend_favorites(body.form()))
-        saved(c, bg)
-        return out
+        return today(c, body, bg, True)
+
+    @api.get("/api/weather/url")
+    def weather_url(date: str | None = None, c: Ctx = Depends(ctx)):
+        """Tarayıcının doğrudan Open-Meteo'dan alacağı tahminin adresi (gerekmiyorsa null)."""
+        try:
+            return {"url": c.app.weather_url(date)}
+        except ValueError:
+            raise HTTPException(400, "Geçersiz tarih.")
+
+    @api.post("/api/weather")
+    def weather_store(body: ForecastIn, c: Ctx = Depends(ctx)):
+        try:
+            return {"ok": c.app.weather_store(body.data, body.date)}
+        except ValueError:
+            raise HTTPException(400, "Geçersiz tarih.")
 
     @api.post("/api/today/parse")
     def parse(body: TextIn, c: Ctx = Depends(ctx)):
         found, message = c.app.parse_intents(body.text)
-        return {"intents": found, "message": message}
+        return {"intents": found, "message": V.plain(message)}
 
     @api.get("/api/today/intents")
     def saved_intents(date: str | None = None, c: Ctx = Depends(ctx)):
@@ -515,12 +547,8 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
     def wardrobe(slot: str = "", c: Ctx = Depends(ctx)):
         if slot and slot not in SLOT_TR:
             raise HTTPException(400, "Geçersiz bölüm.")
-        return {"html": c.app.wardrobe_html(slot or None), "summary": c.app.wardrobe_summary(),
-                "items": _choices(c.app.item_choices())}
-
-    @api.get("/api/wearables")
-    def wearables(c: Ctx = Depends(ctx)):
-        return {"items": _choices(c.app.wearable_choices())}
+        with c.app._lock:
+            return {"items": V.items(c.app.wardrobe.ensure_traits(c.app.wardrobe.list_items(slot=slot or None))), "counts": c.app.wardrobe.summary()}
 
     @api.get("/api/items/{item_id}")
     def item(item_id: int, c: Ctx = Depends(ctx)):
@@ -533,7 +561,7 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
     def update_item(item_id: int, body: ItemIn, bg: BackgroundTasks, c: Ctx = Depends(ctx)):
         saved(c, bg)
         return msg(c, c.app.update_item(item_id, body.name, body.category, body.color, body.pattern,
-                                        body.styles, body.warmth, body.formality))
+                                        body.styles, body.warmth, body.formality, details=body.details))
 
     @api.delete("/api/items/{item_id}")
     def delete_item(item_id: int, bg: BackgroundTasks, hard: bool = False, confirm: bool = False,
@@ -567,7 +595,7 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
                 p.write_bytes(data)
                 paths.append(str(p))
             message = c.app.analyze_uploads(paths, embs)
-        return {"message": message, "drafts": _choices(c.app.draft_choices())}
+        return {"message": V.plain(message), "drafts": _choices(c.app.draft_choices())}
 
     @api.get("/api/uploads/{index}")
     def draft(index: int, c: Ctx = Depends(ctx)):
@@ -575,6 +603,7 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
         if v is None:
             raise HTTPException(404, "Fotoğraf bulunamadı.")
         v["image"] = _data_url(v["image"])
+        v.pop("info")                                  # Colab için HTML; web `top3` ve `uncertain` kullanır
         return v
 
     @api.post("/api/uploads/{index}/save")
@@ -590,11 +619,16 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
         w, f = c.app.defaults_for(category, draft)
         return {"warmth": w, "formality": f}
 
+    @api.get("/api/details")
+    def details(category: str, c: Ctx = Depends(ctx)):
+        """Bu türde elle seçilebilecek kesim, boy, kalıp ve kumaş seçenekleri."""
+        return {"fields": [{**d, "options": _choices(d["options"])} for d in c.app.detail_choices(category)]}
+
     # ------------------------------------------------------------ geçmiş, favoriler, istatistik, öğrendiklerim
     @api.get("/api/history")
     def history(days: int = 30, c: Ctx = Depends(ctx)):
         days = max(1, min(days, 730))
-        return {"html": c.app.history_html(days), "entries": _choices(c.app.history_choices())}
+        return {"entries": V.history(c.app.history_entries(days))}
 
     @api.delete("/api/history/{wear_id}")
     def delete_wear(wear_id: int, bg: BackgroundTasks, c: Ctx = Depends(ctx)):
@@ -612,7 +646,8 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
 
     @api.get("/api/favorites")
     def favorites(c: Ctx = Depends(ctx)):
-        return {"html": c.app.favorites_html(), "favorites": _choices(c.app.favorite_choices())}
+        with c.app._lock:
+            return {"favorites": V.favorites(c.app.hist.favorites())}
 
     @api.put("/api/favorites/{outfit_id}")
     def favorite_note(outfit_id: int, body: NoteIn, bg: BackgroundTasks, c: Ctx = Depends(ctx)):
@@ -626,11 +661,14 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
 
     @api.get("/api/stats")
     def stats(days: int = 30, c: Ctx = Depends(ctx)):
-        return {"html": c.app.stats_html(max(1, min(days, 730)))}
+        days = max(1, min(days, 730))
+        with c.app._lock:
+            return V.stats(c.app.hist.summary(days=days), c.app.hist.forgotten_items(days=days))
 
     @api.get("/api/learned")
     def learned(c: Ctx = Depends(ctx)):
-        return {"html": c.app.learned_html(), "feedback": _choices(c.app.feedback_choices())}
+        with c.app._lock:
+            return V.learned(c.app.learner.summary(), c.app.learner.log(limit=40), REASONS)
 
     @api.delete("/api/learned/{feedback_id}")
     def delete_feedback(feedback_id: int, bg: BackgroundTasks, c: Ctx = Depends(ctx)):
@@ -646,7 +684,7 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
     @api.post("/api/location/search")
     def search_city(body: CityIn, c: Ctx = Depends(ctx)):
         choices, message = c.app.search_city(body.name)
-        return {"results": _choices(choices), "message": message}
+        return {"results": _choices(choices), "message": V.plain(message), "ok": V.is_ok(message)}
 
     @api.post("/api/location")
     def save_location(body: IndexIn, bg: BackgroundTasks, c: Ctx = Depends(ctx)):
@@ -661,10 +699,10 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
         return msg(c, c.app.save_repeat_prefs(body.outfit_days, body.strict, body.item_level, body.favorite_days))
 
     def calendar_payload(c: Ctx, text: str = "") -> dict:
-        html_status, source = c.app.calendar_status()
-        return {"html": html_status, "source": source, "message": text, "google_enabled": settings.google_enabled,
+        return {"source": c.app.calendar_status()[1], "message": V.plain(text), "ok": V.is_ok(text),
+                "google_enabled": settings.google_enabled,
                 "google_connected": bool(c.app.cal_auth and c.app.cal_auth.connected),
-                "ical_set": c.app.cal.sources.get("ical") is not None, "status": c.app.status_line()}
+                "ical_set": c.app.cal.sources.get("ical") is not None, "enabled": c.app.calendar_enabled()}
 
     @api.get("/api/calendar")
     def calendar(c: Ctx = Depends(ctx)):
@@ -690,7 +728,7 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
             try:
                 url = c.app.cal_auth.start()
             except Exception as e:
-                return {"url": None, "message": f"⚠️ {e}"}
+                return {"url": None, "message": str(e)}
             state = c.app.cal_auth.pending_state
         if len(reg.pending_google) > 1000:
             reg.pending_google.clear()
@@ -702,13 +740,13 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
         state = request.query_params.get("state", "")
         uid = reg.pending_google.pop(state, None)
         if uid is None:
-            text = "⚠️ Bağlantı isteği bulunamadı ya da süresi doldu; tekrar deneyin."
+            text = "Bağlantı isteği bulunamadı ya da süresi doldu; tekrar deneyin."
         else:
             app = reg.get(uid)
             # barındırmada sunucu kendini http:// görür; Google'a kayıtlı https adresiyle kurulur
             text = app.google_finish(f"{settings.redirect_uri}?{request.url.query}")
             reg.push(uid)
-        return RedirectResponse("/?" + urlencode({"sekme": "ayarlar", "takvim": text}), status_code=303)
+        return RedirectResponse("/?" + urlencode({"sekme": "ayarlar", "takvim": V.plain(text)}), status_code=303)
 
     @api.post("/api/calendar/google/disconnect")
     def google_disconnect(body: ConfirmIn, bg: BackgroundTasks, c: Ctx = Depends(ctx)):
@@ -717,7 +755,8 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
 
     @api.get("/api/calendar/today")
     def calendar_today(c: Ctx = Depends(ctx)):
-        return {"html": c.app.calendar_today_html()}
+        events, note = c.app.calendar_today()
+        return {"events": V.events(events), "note": V.plain(note) or None}
 
     # ------------------------------------------------------------ hesap
     @api.post("/api/account/delete-data")
@@ -725,6 +764,6 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
         if not body.confirm:
             return {"message": "Silmek için önce onay kutusunu işaretleyin."}
         reg.forget(uid)
-        return {"message": "🗑️ Tüm verileriniz (gardırop, fotoğraflar, geçmiş, öğrenilenler, takvim bağlantısı) silindi."}
+        return {"message": "Tüm verileriniz (gardırop, fotoğraflar, geçmiş, öğrenilenler, takvim bağlantısı) silindi."}
 
     return api

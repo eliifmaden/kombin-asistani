@@ -41,6 +41,7 @@ from itertools import combinations
 
 import numpy as np
 
+from . import garments as G
 from . import intents as I
 from .taxonomy import CATEGORIES, OUTFIT_SLOTS, PATTERNS, STYLE_FORMALITY, STYLES
 
@@ -106,7 +107,7 @@ FAVORITE_PULL = 0.3           # favori: tercih = 1 − (1 − öğrenilen)·0.3 
 SETTING_KEY = "learned_calibration"
 BATCH_PREFIX = "lr:"
 
-GROUP_OF = {"item": "item", "category": "category", "color": "color", "colorpair": "color",
+GROUP_OF = {"item": "item", "category": "category", "cut": "category", "color": "color", "colorpair": "color",
             "pattern": "pattern", "combo": "combo", "outfit": "outfit"}
 
 
@@ -136,6 +137,9 @@ def outfit_features(items) -> list[str]:
     for it in core:
         add(f"item:{it.id}")
         add(f"category:{it.category}")
+        cut = G.sure_type(it)                # ör. geniş paça, diz altı çizme
+        if cut:
+            add(f"cut:{cut}")
         add(f"color:{it.primary_color}")
         if it.pattern and it.pattern != "duz":
             add(f"pattern:{it.pattern}")
@@ -166,6 +170,8 @@ def feature_label(feature: str, items_by_id: dict | None = None) -> str:
     if kind == "category":
         c = CATEGORIES.get(val)
         return (c.tr if c else val).lower()
+    if kind == "cut":
+        return G.label("type", val).lower()
     if kind == "color":
         return f"{val} renk"
     if kind == "colorpair":

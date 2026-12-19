@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 
+from . import garments as G
 from .colors import COLOR_BY_NAME, extract_colors
 from .taxonomy import CATEGORIES, PATTERNS, STYLES, default_seasons, styles_for_formality
 
@@ -41,6 +42,7 @@ class Item:
     notes: str | None = None
     is_active: bool = True
     created_at: str | None = None
+    traits: dict | None = None         # kesim / boy / kalıp / kumaş olasılıkları (garments.py)
 
     @property
     def category_tr(self) -> str:
@@ -62,6 +64,7 @@ class Item:
             seasons=json.loads(row["seasons"] or "[]"), warmth=row["warmth"], formality=row["formality"],
             waterproof=bool(row["waterproof"]), image_path=row["image_path"], embedding=emb,
             notes=row["notes"], is_active=bool(row["is_active"]), created_at=row["created_at"],
+            traits=json.loads(row["traits"]) if row["traits"] else None,
         )
 
 
@@ -165,11 +168,12 @@ class Wardrobe:
         with self.db.write() as c:
             cur = c.execute(
                 """INSERT INTO items(name, category, slot, colors, primary_color, pattern, styles, seasons,
-                                     warmth, formality, waterproof, image_path, embedding, ai_guess, notes)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                                     warmth, formality, waterproof, image_path, embedding, ai_guess, notes, traits)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (name, category, cat.slot, json.dumps(colors, ensure_ascii=False), primary, pattern,
                  json.dumps(styles), json.dumps(seasons), warmth, formality, int(waterproof), rel_path,
-                 emb_blob, json.dumps(ai_guess, ensure_ascii=False, default=float), notes),
+                 emb_blob, json.dumps(ai_guess, ensure_ascii=False, default=float), notes,
+                 json.dumps(G.build(category, emb, lambda: G.silhouette(img)))),
             )
             item_id = cur.lastrowid
         return self.get(item_id)
@@ -194,6 +198,35 @@ class Wardrobe:
             sql += " AND slot = ?"
             params.append(slot)
         return [Item.from_row(r) for r in self.db.query(sql + " ORDER BY slot, id", params)]
+
+    # ------------------------------------------------------------- kesim, boy, kalıp, kumaş
+    def _traits_for(self, item: Item, user: dict | None = None) -> dict:
+        def sil():
+            path = self.image_abspath(item)
+            try:
+                return G.silhouette(load_image(path)) if path and path.is_file() else None
+            except OSError:
+                return None
+        old = (item.traits or {}).get("user") if user is None else user
+        return G.build(item.category, item.embedding, sil, old)
+
+    def ensure_traits(self, items: list[Item]) -> list[Item]:
+        """Ayrıntısı henüz çıkarılmamış parçaları (bu özellikten önce eklenenler) tamamlar. Fotoğrafı yeniden
+        yüklemek gerekmez: kayıtlı görüntü vektörü ve fotoğraf kullanılır; sonuç bir kez hesaplanıp saklanır."""
+        missing = [it for it in items if not G.is_current(it.traits, it.category)]
+        for it in missing:
+            it.traits = self._traits_for(it)
+        if missing:
+            with self.db.write() as c:
+                c.executemany("UPDATE items SET traits = ? WHERE id = ?", [(json.dumps(it.traits), it.id) for it in missing])
+        return items
+
+    def set_details(self, item_id: int, details: dict) -> Item:
+        """Kullanıcının elle düzelttiği ayrıntılar; boş bırakılan alan otomatik tahmine döner."""
+        item = self.get(item_id)
+        with self.db.write() as c:
+            c.execute("UPDATE items SET traits = ? WHERE id = ?", (json.dumps(self._traits_for(item, details or {})), item_id))
+        return self.get(item_id)
 
     def image_abspath(self, item: Item) -> Path | None:
         return (self.config.data_dir / item.image_path) if item.image_path else None

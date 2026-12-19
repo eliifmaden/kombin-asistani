@@ -6,8 +6,11 @@ Kod modülleri defterde %%writefile hücreleri olarak yer alır; böylece defter
 başına çalışır ve Colab'da kod üzerinde değişiklik yapmak kolaydır.
 """
 import ast
+import base64
+import io
 import json
 import re
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,15 +56,19 @@ MODULE_DOCS = {
                   "🆕 \"Öğrendiklerim\" kartları.",
     "demo.py": "**Deneme gardırobu** — fotoğraf yüklemeden sistemi denemek için çizim kıyafetler (🆕 aksesuarlar dâhil).",
 }
-MODULE_ORDER = ["__init__.py", "config.py", "taxonomy.py", "colors.py", "db.py", "wardrobe.py",
+MODULE_ORDER = ["__init__.py", "config.py", "taxonomy.py", "garments.py", "fashion.py", "colors.py", "db.py", "wardrobe.py",
                 "vision.py", "intents.py", "feedback.py", "events.py", "recommender.py", "weather.py", "history.py",
                 "ui_html.py", "demo.py", "app.py", "gradio_ui.py"]
 MODULE_DOCS["app.py"] = ("**🆕 Uygulama servisi (Aşama 7)** — arayüzden bağımsız ekran mantığı (`KombinApp`): bugün, "
                          "gardırop, geçmiş, favoriler, öğrendiklerim, ayarlar. Aşama 8'de web uygulaması da bunu kullanacak.")
 MODULE_DOCS["gradio_ui.py"] = ("**🆕 Tam arayüz (Aşama 7)** — Gradio ile sekmeli uygulama: 🌤️ Bugün · 👚 Gardırop · "
                                "🗓️ Geçmiş · ⚙️ Ayarlar. Herkese açık adres yalnızca şifreyle açılır.")
+MODULE_DOCS["garments.py"] = ("**🆕 Kesim, boy, kalıp, kumaş** — Fashion-CLIP vektöründen parçanın ayrıntılarını olasılık olarak tahmin eder "
+                              "(geniş paça, midi, saten, diz altı çizme…); elle düzeltilebilir.")
+MODULE_DOCS["fashion.py"] = ("**🆕 Stil bilgisi** — `data/fashion/` klasöründeki JSON kurallarını okur, denetler ve kombine uygular: paça-ayakkabı, "
+                             "hacim, kumaş, desen, renk, hava ve sık yapılan hatalar. Kurallar yasak değil, sıralama ölçütüdür.")
 TEST_FILES = ["test_stage1.py", "test_stage2.py", "test_stage3.py", "test_stage4.py", "test_stage5.py",
-              "test_stage6.py", "test_stage7.py"]
+              "test_stage6.py", "test_stage7.py", "test_fashion.py"]
 NOTEBOOK_NAME = "KombinAsistani.ipynb"
 
 cells: list[tuple[str, str]] = []
@@ -187,6 +194,16 @@ Aşağıdaki her hücre bir dosya oluşturur (`%%writefile`). Hücreleri çalı�
 kodu okumak ve değiştirmek serbest.
 """)
 code(f"!mkdir -p {APP}/kombin {APP}/tests")
+
+# Stil bilgisi (JSON) sıkıştırılmış tek hücre olarak gömülür
+_buf = io.BytesIO()
+with zipfile.ZipFile(_buf, "w", zipfile.ZIP_DEFLATED) as _z:
+    for _p in sorted((ROOT / "kombin" / "data" / "fashion").rglob("*.json")):
+        _info = zipfile.ZipInfo(_p.relative_to(ROOT / "kombin").as_posix(), (2026, 1, 1, 0, 0, 0))
+        _info.compress_type = zipfile.ZIP_DEFLATED
+        _z.writestr(_info, _p.read_bytes())
+md("### `kombin/data/fashion/`\n**🆕 Stil bilgisi verisi** — kurallar, renk çiftleri, hava kuralları, rehberler ve sık yapılan hatalar (sıkıştırılmış JSON).")
+code("import base64, io, zipfile\n" + f'zipfile.ZipFile(io.BytesIO(base64.b64decode("{base64.b64encode(_buf.getvalue()).decode()}"))).extractall("{APP}/kombin")\nprint("Stil bilgisi yüklendi.")')
 
 for name in MODULE_ORDER:
     src = (ROOT / "kombin" / name).read_text(encoding="utf-8")

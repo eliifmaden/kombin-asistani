@@ -22,6 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .garments import DETAIL_PROMPTS
 from .taxonomy import CATEGORIES, PATTERNS, STYLES, prompt_variants
 
 DEFAULT_MODELS = ("patrickjohncyh/fashion-clip", "openai/clip-vit-base-patch32")
@@ -46,7 +47,8 @@ def _as_tensor(out, kind: str):
 def label_prompts() -> dict[str, dict[str, tuple]]:
     return {"cat": {k: c.prompts for k, c in CATEGORIES.items() if c.prompts},
             "pat": {k: v[1] for k, v in PATTERNS.items()},
-            "sty": {k: v[1] for k, v in STYLES.items()}}
+            "sty": {k: v[1] for k, v in STYLES.items()},
+            **DETAIL_PROMPTS}                # kesim, boy, kalıp, kumaş (garments.py)
 
 
 class LabelIndex:
@@ -95,6 +97,16 @@ class LabelIndex:
         logits -= logits.max()
         p = np.exp(logits)
         return p / p.sum()
+
+    def subset_probs(self, img_emb: np.ndarray, g: str, keys=None) -> dict[str, float]:
+        """Yalnızca verilen etiketler arasındaki olasılıklar (ör. bir pantolonun olabileceği kesimler)."""
+        all_keys, emb, owner = self.groups[g]
+        sims = self.logit_scale * (emb @ img_emb)
+        logits = {k: float(sims[owner == i].max()) for i, k in enumerate(all_keys) if keys is None or k in keys}
+        top = max(logits.values())
+        exp = {k: float(np.exp(v - top)) for k, v in logits.items()}
+        total = sum(exp.values())
+        return {k: v / total for k, v in exp.items()}
 
     def _best_variant(self, img_emb: np.ndarray, label_index: int) -> tuple[str, dict]:
         """Seçilen türün en iyi eşleşen alt türü ve ipuçları (kalınlık/resmiyet)."""
@@ -173,6 +185,8 @@ class ClothingTagger:
         for g, prompts in label_prompts().items():
             groups[g], info[g] = self._label_embeddings(prompts)
         self.index = LabelIndex(groups, info, self.logit_scale, self.model_name)
+        if not LABELS_FILE.exists():        # Colab: kesim / kumaş tanıma (garments.py) aynı vektörleri dosyadan okur
+            self.index.save()
 
     # ------------------------------------------------------------------ vektörler
     def _encode_text(self, texts: list[str]) -> np.ndarray:

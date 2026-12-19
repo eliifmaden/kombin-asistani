@@ -51,7 +51,7 @@ CSS = """
 </style>
 """
 
-COMPONENT_TR = {"weather": "Hava", "style": "Stil", "color": "Renk", "novelty": "Yenilik", "preference": "Kişisel tercih",
+COMPONENT_TR = {"weather": "Hava", "style": "Stil", "color": "Renk", "fashion": "Stil kuralları", "novelty": "Yenilik", "preference": "Kişisel tercih",
                 "comfort": "Rahatlık", "colorful": "Renklilik", "sober": "Sade renk"}
 
 

@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import events as E
+from . import garments as G
 from . import intents as I
 from .colors import COLOR_NAMES
 from .feedback import REASONS, reasons_for
@@ -85,6 +86,20 @@ class TodayForm:
     events_text: str = ""
     styles: list = field(default_factory=list)   # amaç / takvim yoksa
     n_per_style: int = 1
+
+
+@dataclass
+class TodayResult:
+    """Bir öneri isteğinin sonucu; Colab bunu HTML'e, web sitesi JSON'a çevirir."""
+    ctx: Context | None = None
+    weather: object = None                 # DayWeather ya da None
+    auto_weather: bool = True
+    events: list = field(default_factory=list)
+    events_source: str | None = None
+    note: str | None = None                # takvim / etkinlik yazımı uyarısı
+    extended: tuple | None = None          # etkinlik yüzünden uzayan saat aralığı
+    outfits: list = field(default_factory=list)
+    error: str | None = None
 
 
 class KombinApp:
@@ -201,60 +216,89 @@ class KombinApp:
         events.sort(key=lambda e: (not e.all_day, e.start or dt.datetime.min))
         return events, src, note
 
-    def _context(self, form: TodayForm) -> tuple[Context, str]:
-        """(Context, üst bilgi HTML'i: hava kartı / notu + takvim kartı)"""
+    def _context(self, form: TodayForm) -> TodayResult:
         date = _as_date(form.date)
         intents = I.validate(form.intents)
         I.save_daily_intent(self.db, date, intents)            # aynı gün tekrar açınca hatırlansın
         events, src, note = self._day_events(date, form)
         hours0 = (int(min(form.start_hour, form.end_hour)), int(max(form.start_hour, form.end_hour)))
         hours = E.plan_for(events).hours(hours0)                 # akşam etkinliği → hava o saate kadar
-        header = []
+        dw = None
         if form.auto_weather:
             ctx, dw = build_context(self.weather, load_location(self.db), date, *hours)
-            if dw is not None:
-                header.append(render_weather(dw))        # hava alınamadıysa not zaten kombin gerekçelerinde
         else:
             ctx = Context(date=date, temperature=None if form.unknown_temp else form.temperature,
-                          rain=bool(form.rain), snow=bool(form.snow), wind_kmh=float(form.wind_kmh or 0))
+                          rain=bool(form.rain), snow=bool(form.snow), wind_kmh=float(form.wind_kmh or 0),
+                          start_hour=hours[0])
         ctx.intents = intents
         ctx.events = events                                     # öneri kaydına yalnızca tür + saat girer
-        if events or note or src:
-            extended = hours if (form.auto_weather and hours != hours0) else None
-            header.append(render_events(events, date, src, note, extended))
-        return ctx, "".join(header)
+        return TodayResult(ctx, dw, form.auto_weather, events, src, note,
+                           hours if (form.auto_weather and hours != hours0) else None)
 
     @_locked
-    def recommend(self, form: TodayForm) -> str:
-        """✨ Kombin öner. Dönüş: hava + takvim + numaralı kombin kartları (HTML)."""
+    def today(self, form: TodayForm, favorites: bool = False) -> TodayResult:
+        """Öneriyi hesaplar ve ekrandaki kombinler olarak saklar (giydim / favori / geri bildirim için)."""
         try:
-            ctx, header = self._context(form)
+            res = self._context(form)
         except ValueError as e:
-            return _note("⚠️ " + html.escape(str(e)))
+            return TodayResult(error=str(e))
+        ctx = res.ctx
+        if favorites:
+            res.outfits = self.rec.recommend_favorites(ctx, n=3)
+            self.shown, self.shown_date = res.outfits, ctx.date
+            return res
         if I.style_filter(ctx.intents) or E.plan_for(ctx.events).styles:
             styles, n = None, None              # stil amacı ya da takvim varsa stil listesi yerine o geçerli
         else:
             styles, n = (list(form.styles) or None), int(form.n_per_style or 1)
         try:
-            outfits = self.rec.recommend(ctx, styles=styles, n_per_style=n)
+            res.outfits = self.rec.recommend(ctx, styles=styles, n_per_style=n)
         except ValueError as e:
-            self.shown = []
-            return header + _note("⚠️ " + html.escape(str(e)))
-        self.shown, self.shown_date = outfits, ctx.date
-        return header + render_outfits(outfits, self.wardrobe)
+            res.error = str(e)
+        self.shown, self.shown_date = res.outfits, ctx.date
+        return res
+
+    def _today_html(self, res: TodayResult, empty: str | None = None) -> str:
+        out = []
+        if res.weather is not None:
+            out.append(render_weather(res.weather))      # hava alınamadıysa not zaten kombin gerekçelerinde
+        if res.events or res.note or res.events_source:
+            out.append(render_events(res.events, res.ctx.date, res.events_source, res.note, res.extended))
+        if res.error:
+            out.append(_note("⚠️ " + html.escape(res.error)))
+        elif empty and not res.outfits:
+            out.append(_note(empty))
+        else:
+            out.append(render_outfits(res.outfits, self.wardrobe))
+        return "".join(out)
+
+    @_locked
+    def recommend(self, form: TodayForm) -> str:
+        """✨ Kombin öner. Dönüş: hava + takvim + numaralı kombin kartları (HTML)."""
+        return self._today_html(self.today(form))
 
     @_locked
     def recommend_favorites(self, form: TodayForm) -> str:
         """⭐ Favorilerimden öner."""
+        return self._today_html(self.today(form, favorites=True),
+                                "Bugünün havasına uyan favori kombin yok (ya da henüz favori eklemediniz).")
+
+    # ------------------------------------------------------------ hava tahminini tarayıcı getirir (web)
+    @_locked
+    def weather_url(self, date=None) -> str | None:
+        loc = load_location(self.db)
+        return self.weather.browser_url(loc, _as_date(date)) if loc else None
+
+    @_locked
+    def weather_store(self, data: dict, date=None) -> bool:
+        loc = load_location(self.db)
+        if loc is None:
+            return False
         try:
-            ctx, header = self._context(form)
-        except ValueError as e:
-            return _note("⚠️ " + html.escape(str(e)))
-        outfits = self.rec.recommend_favorites(ctx, n=3)
-        self.shown, self.shown_date = outfits, ctx.date
-        if not outfits:
-            return header + _note("Bugünün havasına uyan favori kombin yok (ya da henüz favori eklemediniz).")
-        return header + render_outfits(outfits, self.wardrobe)
+            self.weather.store_forecast(loc, _as_date(date), data)
+        except WeatherError:
+            return False
+        return True
 
     @_locked
     def outfit_choices(self) -> list[tuple[str, int]]:
@@ -275,6 +319,8 @@ class KombinApp:
             return "⚠️ Önce bir kombin seçin."
         date = self.shown_date or dt.date.today()
         self.rec.mark_worn(o, date)
+        if date > dt.date.today():
+            return f"✅ {date:%d.%m.%Y} için planlandı."
         return f"✅ Kaydedildi: {index}. kombin {date:%d.%m.%Y} tarihinde giyildi."
 
     @_locked
@@ -376,7 +422,10 @@ class KombinApp:
                 "color": a.get("primary_color") if a.get("primary_color") in COLOR_NAMES else COLOR_NAMES[0],
                 "pattern": a.get("pattern") if a.get("pattern") in PATTERNS else "duz",
                 "styles": [s for s in a.get("styles") or [] if s in STYLES],
-                "warmth": dflt["warmth"], "formality": dflt["formality"], "saved": d["saved"]}
+                "warmth": dflt["warmth"], "formality": dflt["formality"], "saved": d["saved"],
+                "file": d["name"], "uncertain": bool(a.get("category_uncertain")),
+                "top3": [{"value": k, "label": CATEGORIES[k].tr, "p": round(float(p), 3)}
+                         for k, p in a.get("category_top3") or []]}
 
     @_locked
     def defaults_for(self, category: str, draft_index=None) -> tuple[int, int]:
@@ -434,11 +483,25 @@ class KombinApp:
         if it is None:
             return None
         return {"name": it.name, "category": it.category, "color": it.primary_color, "pattern": it.pattern,
-                "styles": list(it.styles), "warmth": it.warmth, "formality": it.formality}
+                "styles": list(it.styles), "warmth": it.warmth, "formality": it.formality,
+                **self._details(it)}
+
+    def _details(self, it) -> dict:
+        """Kesim, boy, kalıp, kumaş: elle seçilenler ve otomatik tahminin adı (düzenleme formu için)."""
+        self.wardrobe.ensure_traits([it])
+        user = dict(it.traits["user"])
+        it.traits = {**it.traits, "user": {}}
+        return {"details": user, "detected": G.known(it)}
+
+    @staticmethod
+    def detail_choices(category: str) -> list[dict]:
+        """Bu türde seçilebilecek ayrıntı alanları: [{"field", "label", "options": [(ad, değer)]}]"""
+        return [{"field": f, "label": G.FIELD_TR[f], "options": [(G.label(f, k), k) for k in keys]}
+                for f, keys in G.options_for(category).items()]
 
     @_locked
     def update_item(self, item_id, name=None, category=None, color=None, pattern=None, styles=None,
-                    warmth=None, formality=None) -> str:
+                    warmth=None, formality=None, details: dict | None = None) -> str:
         it = self.wardrobe.get(int(item_id)) if item_id not in (None, "") else None
         if it is None:
             return "⚠️ Önce bir parça seçin."
@@ -452,6 +515,8 @@ class KombinApp:
         if styles is not None and list(styles) != list(it.styles):
             fields["styles"] = [s for s in styles if s in STYLES]
         it = self.wardrobe.update_item(it.id, **fields)
+        if details is not None:
+            it = self.wardrobe.set_details(it.id, details)
         return f"✏️ #{it.id} güncellendi: {html.escape(it.name)}, {it.category_tr}, {it.primary_color}"
 
     @_locked
@@ -469,10 +534,15 @@ class KombinApp:
 
     # ================================================================ geçmiş / favoriler / istatistik
     @_locked
-    def history_html(self, days: int = 30) -> str:
-        log = self.hist.wear_log(days=int(days))
+    def history_entries(self, days: int = 30) -> list[dict]:
+        today = dt.date.today()                 # ileri tarihe planlananlar da görünsün (silinebilsin)
+        log = self.hist.wear_log(start=today - dt.timedelta(days=int(days)), end=today + dt.timedelta(days=16))
         self._wear = {e["id"]: e for e in log}
-        return render_history(log, self.wardrobe)
+        return log
+
+    @_locked
+    def history_html(self, days: int = 30) -> str:
+        return render_history(self.history_entries(days), self.wardrobe)
 
     @_locked
     def history_choices(self) -> list[tuple[str, int]]:
@@ -563,12 +633,16 @@ class KombinApp:
         return loc.label if loc else "ayarlanmadı"
 
     @_locked
+    def has_location(self) -> bool:
+        return load_location(self.db) is not None
+
+    @_locked
     def search_city(self, name: str) -> tuple[list[tuple[str, int]], str]:
         try:
             self._found = self.weather.search_city(name or "")
         except (WeatherError, OSError) as e:
             self._found = []
-            return [], f"⚠️ {html.escape(str(e))}"
+            return [], f"⚠️ Şehir aranamadı: {html.escape(str(e))}."
         choices = [(f"{l.label}  ({l.latitude:.2f}, {l.longitude:.2f})", i) for i, l in enumerate(self._found)]
         return choices, (f"{len(choices)} sonuç bulundu" if choices else "Sonuç yok, farklı yazmayı deneyin.")
 
@@ -688,14 +762,19 @@ class KombinApp:
                 "Üçüncü taraf erişimi sayfasından da kaldırabilirsiniz.")
 
     @_locked
-    def calendar_today_html(self) -> str:
+    def calendar_today(self) -> tuple[list, str | None]:
         if not self.cal.source_name:
-            return _note("Önce bir kaynak seçip kaydedin.")
+            return [], "Önce bir kaynak seçip kaydedin."
         loc = load_location(self.db)
-        today = dt.date.today()
         self.cal.clear_cache()                       # "Bugünü oku" her zaman takvimin güncel hâlini getirsin
-        events, note = self.cal.events_for(today, loc.timezone if loc else None)
-        return render_events(events, today, self.cal.source_name, note)
+        return self.cal.events_for(dt.date.today(), loc.timezone if loc else None)
+
+    @_locked
+    def calendar_today_html(self) -> str:
+        events, note = self.calendar_today()
+        if not self.cal.source_name:
+            return _note(note)
+        return render_events(events, dt.date.today(), self.cal.source_name, note)
 
     # ================================================================ özet
     @_locked

@@ -70,7 +70,7 @@ bir FastAPI sunucusunun arkasına konacak; yalnızca arayüz değişecek.
    bej, kot mavisi…) her şeyle uyumlu; analog (yakın ton), tamamlayıcı (karşıt ton)
    renkler ödüllendirilir; 2'den fazla canlı renk ve birden fazla desenli parça cezalandırılır.
 4. **Kombin motoru → kısıt tabanlı aday üretimi + çok kriterli puanlama.**
-   Puan = hava uyumu + stil uyumu + renk uyumu + yenilik (tekrar önleme) + kişisel tercih.
+   Puan = hava uyumu (%26) + stil uyumu (%23) + stil kuralları (%17, bkz. bölüm 14) + renk uyumu (%16) + yenilik (%13) + kişisel tercih (%5 → %25).
    Sonuçlar MMR benzeri bir çeşitlendirmeyle seçilir (aynı parçalar tekrar tekrar gelmez).
 5. **Kişisel tercih öğrenme → çevrimiçi lojistik regresyon + toplu lojistik regresyon + CLIP benzerliği** (Aşama 5, `feedback.py`).
    Kombin özelliklere ayrılır: parça, tür, renk, renk ikilisi, desen, "gömlek + kot" gibi birleşimler,
@@ -98,7 +98,7 @@ bir FastAPI sunucusunun arkasına konacak; yalnızca arayüz değişecek.
 
 | Tablo | İçerik |
 |---|---|
-| `items` | Kıyafet: tür, bölüm (üst/alt/ayakkabı…), renkler, desen, stiller, mevsimler, sıcaklık seviyesi, resmiyet, fotoğraf yolu, CLIP gömmesi |
+| `items` | Kıyafet: tür, bölüm (üst/alt/ayakkabı…), renkler, desen, stiller, mevsimler, sıcaklık seviyesi, resmiyet, fotoğraf yolu, CLIP gömmesi, `traits` (kesim, boy, kalıp, kumaş olasılıkları ve kullanıcının düzeltmeleri) |
 | `outfits` | Benzersiz kombinler (parça kimliklerinin sıralı imzası) |
 | `recommendations` | Hangi gün, hangi bağlamda (hava, etkinlik, amaç) ne önerildi, puanı ve açıklaması |
 | `wear_history` | Giyilen kombinler ve tarihleri → tekrar önleme ve geçmiş ekranı |
@@ -141,7 +141,7 @@ gardıroptan kalkar ama geçmiş kombinler bozulmaz. İstenirse kalıcı silme d
 | 5 | **Geri bildirimle öğrenme** | 👍/👎 + 12 neden, parça seçimi, nedene odaklı çevrimiçi lojistik regresyon, ≥30'da toplu lojistik regresyon, CLIP zevk yönü, kişisel sıcaklık/resmiyet ayarı, "Öğrendiklerim" ekranı, silince geri alma, geçmişten geri bildirim; kalın dış giyim sıcaklık sınırı ve stil tutarlılığı düzeltmeleri | ✅ Tamam |
 | 6 | **Google Takvim** | 10 etkinlik türü (anahtar kelime + saat kuralı), gün planı (ana etkinlik 2 kombin, kıyafet değiştirilen diğerleri 1'er), türe göre resmiyet/rahatlık/sade renk, etkinlik saatlerine göre hava penceresi; kaynaklar: Google Takvim (OAuth + PKCE, salt-okunur), iCal gizli adresi, elle yazma; başlıklar kaydedilmez, bağlantıyı kaldırınca Google'da iptal | ✅ Tamam (gerçek takvimle deneme kullanıcıda) |
 | 7 | **Tam Colab arayüzü** | Gradio ile sekmeli uygulama (Bugün, Gardırop, Geçmiş/Favoriler/İstatistik/Öğrendiklerim, Ayarlar); arayüzden bağımsız `KombinApp` servisi (Aşama 8'de FastAPI de kullanacak), çoklu fotoğraf yükleme sihirbazı, 15 güne kadar tarih seçimi, iş parçacığı kilidi, şifresiz herkese açık adres yok | ✅ Tamam (Colab'da deneme kullanıcıda) |
-| 8 | **Web uygulaması** | FastAPI + çerçevesiz HTML/CSS/JS (telefona uygun), Supabase Auth ile e-posta girişi, kullanıcı başına özel klasör (Supabase Storage'a eşitlenir), iCal adresi ve Google Takvim web akışı, yapay zekâ tarayıcıda (ONNX, 96 MB), Render'da ücretsiz yayın | 🟡 Kod ve yerel deneme tamam; yayına alma hesap kurulumunu bekliyor |
+| 8 | **Web uygulaması** | FastAPI + çerçevesiz HTML/CSS/JS (telefona uygun), Supabase Auth ile e-posta girişi, kullanıcı başına özel klasör (Supabase Storage'a eşitlenir), iCal adresi ve Google Takvim web akışı, yapay zekâ tarayıcıda (ONNX, 96 MB), Render'da ücretsiz yayın | ✅ Yayında (kombin-asistani.onrender.com); arayüz yeniden tasarlandı (bölüm 13) |
 
 ## 8. Gerçek fotoğraflarla ölçülen doğruluk (Aşama 3)
 
@@ -241,7 +241,7 @@ hesabıyla bağlantı, kullanıcının Google Cloud / Secrets adımlarını yapm
 
 - **Katmanlar:** `kombin/web/server.py` (FastAPI) her uç noktada aynı `KombinApp` metodunu çağırır; ekran mantığı
   tek yerde kalır. Tarayıcı tarafı `kombin/web/static/` (çerçevesiz HTML/CSS/JS, alt menülü, telefona uygun).
-  Sunucudan gelen kart HTML'i sunucuda kaçışlanır; CSS/JS adresine dosya özeti eklenir (güncellemede önbellek sorunu yok).
+  Sunucu web'e yalnızca JSON verir (`kombin/web/views.py`), ekranı tarayıcı çizer; CSS/JS adresine dosya özeti eklenir (güncellemede önbellek sorunu yok).
 - **Veri:** Postgres'e taşımak yerine Colab'daki düzen korundu: **kullanıcı başına bir SQLite + fotoğraf klasörü**.
   Sunucu klasörü Supabase Storage'daki **özel** kovada (`kombin/<kullanıcı-id>/…`) saklar: ilk istekte indirir
   (`pull`), her değişiklikten sonra yanıtı bekletmeden yalnızca değişen dosyaları yükler (`push`, dosya boyutu +
@@ -270,8 +270,39 @@ hesabıyla bağlantı, kullanıcının Google Cloud / Secrets adımlarını yapm
 - **Yayın (tamamı ücretsiz, kart yok):** Render ücretsiz web servisi (`render.yaml`), kod GitHub'da, model
   Hugging Face model deposunda, veri Supabase'de. Gizli değerler Render panelinden verilir (`.env.example`).
   Adım adım: `YAYINLAMA.md`.
-- **Testler:** `tests/test_stage8.py` — 22 test (etiket dosyası, vektörden tahmin, tarayıcı vektörüyle yükleme, bozuk vektör, yerel kip uçtan uca, kullanıcı ayrımı, giriş zorunluluğu, gizli
+- **Testler:** `tests/test_stage8.py` (etiket dosyası, vektörden tahmin, tarayıcı vektörüyle yükleme, bozuk vektör, yerel kip uçtan uca, kullanıcı ayrımı, giriş zorunluluğu, gizli
   anahtarların tarayıcıya gitmemesi, sahte Supabase Storage ile push/pull/silme ve "başka sunucuda aç → veri aynı").
   Tarayıcıdaki model gerçek fotoğraflarla ayrıca denendi (yukarıda).
   Yerelde tarayıcıda denendi: öneri, 👎 + neden + parça, giydim, fotoğraf yükle-analiz-kaydet, düzenle-kalıcı sil,
   Geçmiş/Favoriler/İstatistik/Öğrendiklerim, konum arama-kaydetme, takvim durumu.
+
+## 13. Web arayüzünün yeniden tasarımı
+
+- **Dil:** kullanıcının referans videosundan: açık gri zemin, siyah mürekkep, ürünün arkasında dev soluk kelime, ince
+  büyük harf başlıklar, çizgili hap düğmeler, yuvarlak ok düğmeleri, koyu alt zemin. Yazı tipi Urbanist (OFL),
+  ikonlar Phosphor "light" (MIT, `static/icons.svg`). **Web arayüzünde emoji yok**; Colab'ın metinlerindeki emojileri
+  `views.plain()` ayıklar ve testler bunu denetler.
+- **Adım adım akış:** Bugün → ne zaman → nasıl → plan → tek tek kombin. Ayrıntılar alttan açılan pencerelerde.
+- **Az ve öz açıklama:** kartta en çok 2 kısa satır (`views.short_reasons`); gerisi "Neden?" penceresinde, en çok 7 satır.
+- **Hareket:** ortadaki parça büyük, yandakiler küçük ve bulanık; geçişler `cubic-bezier(.65,0,.35,1)`.
+  "Hareketi azalt" ayarı açık cihazlarda hareket kapanır.
+- **Zemin silme:** düz zeminli fotoğrafın arka planı tarayıcıda silinir (tuval üzerinde taşma doldurma, sonuç önbellekte);
+  asıl fotoğraf değişmez. Silinemeyen fotoğraf kapsül çerçevede gösterilir.
+- **Hava:** ortak sunucu IP'si Open-Meteo sınırına takıldığı için (429) tahmini tarayıcı getirir, sunucu denetleyip
+  önbelleğe koyar. Yedek sıra: sunucunun kendi isteği → 24 saate kadar eski tahmin → mevsim ortalaması. Hata
+  iletilerinde adres ve koordinat bulunmaz.
+
+## 14. Stil bilgisi (moda kuralları veri seti)
+
+- **Veri:** `kombin/data/fashion/` altında JSON. 11 kategoride 262 parça kuralı (her biri en az 20), 80 renk çifti ve 4 metal,
+  33 hava kuralı, 15 prensip (doğru ve yanlış örnekli), 16 ayakkabı, 19 alt kesimi, 18 stil, 57 sık yapılan hata.
+  Her kuralda puan (1–5), neden, mevsim, stil, istisna, alternatif; estetik / işlevsel / mevsimsel uygunluk ayrı ayrı;
+  kalıcı mı trend mi bilgisi bulunur. Python'da: `from kombin.fashion import knowledge`.
+- **Kaynak:** kurallar stil bilgisinden derlenmiş uzman kurallarıdır; ölçülmüş bir veri kümesinden öğrenilmemiştir.
+- **Denetim:** `python -m kombin.fashion` zorunlu alanları, tekrarları, benzer cümleleri ve dosyalar arası çelişkileri arar.
+- **Parça ayrıntısı (`garments.py`):** kesim, boy, kalıp ve kumaş, kayıtlı Fashion-CLIP vektöründen ve fotoğraftaki siluetten
+  olasılık olarak tahmin edilir. Emin olunmayan ayrıntının etkisi küçüktür; kullanıcı "Düzenle" ekranından düzeltebilir.
+- **Motor (`fashion.py`):** her parça çiftine uyan kurallar bulunur, ayrıntılı kural genel kuraldan ağır basar; hava etkisi, moda
+  stili ve hata cezası eklenir. Hiçbir kural yasak değildir. Hız için diğer ölçütlerde öne çıkan 400 adaya uygulanır.
+- **Öğrenme:** geri bildirim artık kesimi de öğrenir (`cut:` özelliği).
+- **Testler:** `tests/test_fashion.py`.

@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS items (
     image_path    TEXT,
     embedding     BLOB,                         -- CLIP vektörü (float32)
     ai_guess      TEXT,                         -- JSON: modelin ilk tahmini (öğrenme için)
+    traits        TEXT,                         -- JSON: kesim, boy, kalıp, kumaş (garments.py)
     notes         TEXT,
     is_active     INTEGER NOT NULL DEFAULT 1,
     created_at    TEXT NOT NULL DEFAULT (datetime('now'))
@@ -100,6 +101,7 @@ MIGRATIONS = [
     ("favorites", "note", "TEXT"),
     ("feedback", "style", "TEXT"),
     ("feedback", "item_ids", "TEXT"),
+    ("items", "traits", "TEXT"),
 ]
 
 

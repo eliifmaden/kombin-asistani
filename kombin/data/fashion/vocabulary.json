@@ -1,0 +1,1471 @@
+{
+ "version": 1,
+ "score_scale": {
+  "5": "Çok uyumlu",
+  "4": "Uyumlu",
+  "3": "Koşullara bağlı",
+  "2": "Genellikle zor",
+  "1": "Genellikle uyumsuz"
+ },
+ "note": "Puanlar kesin yargı değil, stil açısından genel değerlendirmedir.",
+ "categories": {
+  "shoe_trouser_compatibility": {
+   "prefix": "SHOE",
+   "name_tr": "Pantolon ve ayakkabı uyumu",
+   "subcategories": [
+    "paça genişliği",
+    "paça boyu",
+    "taban kalınlığı",
+    "bot boyu"
+   ],
+   "file": "rules/shoe_trouser_compatibility.json"
+  },
+  "shoe_skirt_compatibility": {
+   "prefix": "SKRT",
+   "name_tr": "Etek ve ayakkabı uyumu",
+   "subcategories": [
+    "etek boyu",
+    "görünür bacak mesafesi",
+    "etek hacmi"
+   ],
+   "file": "rules/shoe_skirt_compatibility.json"
+  },
+  "shoe_dress_compatibility": {
+   "prefix": "DRSS",
+   "name_tr": "Elbise ve ayakkabı uyumu",
+   "subcategories": [
+    "elbise boyu",
+    "kumaş ağırlığı",
+    "kullanım yeri"
+   ],
+   "file": "rules/shoe_dress_compatibility.json"
+  },
+  "top_bottom_compatibility": {
+   "prefix": "TOPB",
+   "name_tr": "Üst ve alt giyim uyumu",
+   "subcategories": [
+    "hacim dengesi",
+    "bel hattı",
+    "resmiyet farkı"
+   ],
+   "file": "rules/top_bottom_compatibility.json"
+  },
+  "outerwear_compatibility": {
+   "prefix": "OUTR",
+   "name_tr": "Ceket, mont ve dış giyim uyumu",
+   "subcategories": [
+    "boy farkı",
+    "katman payı",
+    "resmiyet"
+   ],
+   "file": "rules/outerwear_compatibility.json"
+  },
+  "bag_shoe_compatibility": {
+   "prefix": "BAGS",
+   "name_tr": "Çanta ve ayakkabı uyumu",
+   "subcategories": [
+    "ölçek",
+    "malzeme",
+    "kullanım amacı"
+   ],
+   "file": "rules/bag_shoe_compatibility.json"
+  },
+  "accessory_clothing_compatibility": {
+   "prefix": "ACCS",
+   "name_tr": "Aksesuar ve kıyafet uyumu",
+   "subcategories": [
+    "yaka ilişkisi",
+    "yoğunluk",
+    "metal tonu"
+   ],
+   "file": "rules/accessory_clothing_compatibility.json"
+  },
+  "fabric_texture_compatibility": {
+   "prefix": "FABR",
+   "name_tr": "Kumaş ve doku uyumu",
+   "subcategories": [
+    "kumaş ağırlığı",
+    "parlaklık",
+    "doku kontrastı"
+   ],
+   "file": "rules/fabric_texture_compatibility.json"
+  },
+  "color_compatibility": {
+   "prefix": "COLR",
+   "name_tr": "Renk uyumu",
+   "subcategories": [
+    "rengin yeri",
+    "açıklık koyuluk",
+    "bağlayıcı renk"
+   ],
+   "file": "rules/color_compatibility.json"
+  },
+  "pattern_compatibility": {
+   "prefix": "PATT",
+   "name_tr": "Desen ve baskı uyumu",
+   "subcategories": [
+    "desen ölçeği",
+    "ortak renk",
+    "zemin"
+   ],
+   "file": "rules/pattern_compatibility.json"
+  },
+  "length_cut_compatibility": {
+   "prefix": "PROP",
+   "name_tr": "Uzunluk ve kesim uyumu",
+   "subcategories": [
+    "oran",
+    "bitiş çizgisi",
+    "bel hattı"
+   ],
+   "file": "rules/length_cut_compatibility.json"
+  }
+ },
+ "families": {
+  "trousers": "Pantolon",
+  "shorts": "Şort",
+  "skirt": "Etek",
+  "dress": "Elbise",
+  "top": "Üst",
+  "outerwear": "Dış giyim",
+  "shoes": "Ayakkabı",
+  "bag": "Çanta",
+  "accessory": "Aksesuar"
+ },
+ "types": {
+  "skinny_trousers": {
+   "name_tr": "Skinny pantolon",
+   "family": "trousers",
+   "app_categories": [
+    "kot",
+    "pantolon"
+   ]
+  },
+  "slim_trousers": {
+   "name_tr": "Slim fit pantolon",
+   "family": "trousers",
+   "app_categories": [
+    "kot",
+    "pantolon"
+   ]
+  },
+  "straight_trousers": {
+   "name_tr": "Düz paça pantolon",
+   "family": "trousers",
+   "app_categories": [
+    "kot",
+    "pantolon",
+    "esofman_alti"
+   ]
+  },
+  "wide_leg_trousers": {
+   "name_tr": "Geniş paça pantolon",
+   "family": "trousers",
+   "app_categories": [
+    "kot",
+    "pantolon",
+    "esofman_alti"
+   ]
+  },
+  "palazzo_trousers": {
+   "name_tr": "Palazzo pantolon",
+   "family": "trousers",
+   "app_categories": [
+    "pantolon"
+   ]
+  },
+  "bootcut_trousers": {
+   "name_tr": "Bootcut pantolon",
+   "family": "trousers",
+   "app_categories": [
+    "kot",
+    "pantolon"
+   ]
+  },
+  "flare_trousers": {
+   "name_tr": "İspanyol paça pantolon",
+   "family": "trousers",
+   "app_categories": [
+    "kot",
+    "pantolon",
+    "tayt"
+   ]
+  },
+  "mom_jeans": {
+   "name_tr": "Mom jean",
+   "family": "trousers",
+   "app_categories": [
+    "kot"
+   ]
+  },
+  "barrel_trousers": {
+   "name_tr": "Barrel pantolon",
+   "family": "trousers",
+   "app_categories": [
+    "kot",
+    "pantolon"
+   ]
+  },
+  "baggy_trousers": {
+   "name_tr": "Baggy pantolon",
+   "family": "trousers",
+   "app_categories": [
+    "kot",
+    "pantolon",
+    "esofman_alti"
+   ]
+  },
+  "joggers": {
+   "name_tr": "Jogger",
+   "family": "trousers",
+   "app_categories": [
+    "esofman_alti"
+   ]
+  },
+  "cigarette_trousers": {
+   "name_tr": "Cigarette pantolon",
+   "family": "trousers",
+   "app_categories": [
+    "pantolon"
+   ]
+  },
+  "cargo_trousers": {
+   "name_tr": "Kargo pantolon",
+   "family": "trousers",
+   "app_categories": [
+    "pantolon"
+   ]
+  },
+  "leggings": {
+   "name_tr": "Tayt",
+   "family": "trousers",
+   "app_categories": [
+    "tayt"
+   ]
+  },
+  "shorts": {
+   "name_tr": "Şort",
+   "family": "shorts",
+   "app_categories": [
+    "sort"
+   ]
+  },
+  "a_line_skirt": {
+   "name_tr": "A kesim etek",
+   "family": "skirt",
+   "app_categories": [
+    "etek"
+   ]
+  },
+  "pencil_skirt": {
+   "name_tr": "Kalem etek",
+   "family": "skirt",
+   "app_categories": [
+    "etek"
+   ]
+  },
+  "pleated_skirt": {
+   "name_tr": "Pileli etek",
+   "family": "skirt",
+   "app_categories": [
+    "etek"
+   ]
+  },
+  "slip_skirt": {
+   "name_tr": "Saten / slip etek",
+   "family": "skirt",
+   "app_categories": [
+    "etek"
+   ]
+  },
+  "denim_skirt": {
+   "name_tr": "Denim etek",
+   "family": "skirt",
+   "app_categories": [
+    "etek"
+   ]
+  },
+  "slip_dress": {
+   "name_tr": "Slip elbise",
+   "family": "dress",
+   "app_categories": [
+    "elbise"
+   ]
+  },
+  "knit_dress": {
+   "name_tr": "Triko elbise",
+   "family": "dress",
+   "app_categories": [
+    "elbise"
+   ]
+  },
+  "wrap_dress": {
+   "name_tr": "Kruvaze elbise",
+   "family": "dress",
+   "app_categories": [
+    "elbise"
+   ]
+  },
+  "bodycon_dress": {
+   "name_tr": "Vücuda oturan elbise",
+   "family": "dress",
+   "app_categories": [
+    "elbise"
+   ]
+  },
+  "a_line_dress": {
+   "name_tr": "A kesim elbise",
+   "family": "dress",
+   "app_categories": [
+    "elbise"
+   ]
+  },
+  "shirt_dress": {
+   "name_tr": "Gömlek elbise",
+   "family": "dress",
+   "app_categories": [
+    "elbise"
+   ]
+  },
+  "flowy_dress": {
+   "name_tr": "Uçuşan elbise",
+   "family": "dress",
+   "app_categories": [
+    "elbise"
+   ]
+  },
+  "jumpsuit": {
+   "name_tr": "Tulum",
+   "family": "dress",
+   "app_categories": [
+    "elbise"
+   ]
+  },
+  "t_shirt": {
+   "name_tr": "Tişört",
+   "family": "top",
+   "app_categories": [
+    "tisort"
+   ]
+  },
+  "polo_shirt": {
+   "name_tr": "Polo",
+   "family": "top",
+   "app_categories": [
+    "polo"
+   ]
+  },
+  "shirt": {
+   "name_tr": "Gömlek",
+   "family": "top",
+   "app_categories": [
+    "gomlek"
+   ]
+  },
+  "blouse": {
+   "name_tr": "Bluz",
+   "family": "top",
+   "app_categories": [
+    "bluz"
+   ]
+  },
+  "corset_top": {
+   "name_tr": "Korse / büstiyer üst",
+   "family": "top",
+   "app_categories": [
+    "bluz",
+    "atlet"
+   ]
+  },
+  "sweater": {
+   "name_tr": "Kazak",
+   "family": "top",
+   "app_categories": [
+    "kazak"
+   ]
+  },
+  "turtleneck": {
+   "name_tr": "Balıkçı yaka",
+   "family": "top",
+   "app_categories": [
+    "kazak",
+    "bluz"
+   ]
+  },
+  "sweatshirt": {
+   "name_tr": "Sweatshirt",
+   "family": "top",
+   "app_categories": [
+    "sweatshirt"
+   ]
+  },
+  "hoodie": {
+   "name_tr": "Kapüşonlu",
+   "family": "top",
+   "app_categories": [
+    "sweatshirt"
+   ]
+  },
+  "tank_top": {
+   "name_tr": "Atlet",
+   "family": "top",
+   "app_categories": [
+    "atlet"
+   ]
+  },
+  "blazer": {
+   "name_tr": "Blazer",
+   "family": "outerwear",
+   "app_categories": [
+    "ceket"
+   ]
+  },
+  "denim_jacket": {
+   "name_tr": "Kot ceket",
+   "family": "outerwear",
+   "app_categories": [
+    "gunluk_ceket"
+   ]
+  },
+  "leather_jacket": {
+   "name_tr": "Deri ceket",
+   "family": "outerwear",
+   "app_categories": [
+    "gunluk_ceket"
+   ]
+  },
+  "suede_jacket": {
+   "name_tr": "Süet ceket",
+   "family": "outerwear",
+   "app_categories": [
+    "gunluk_ceket"
+   ]
+  },
+  "bomber_jacket": {
+   "name_tr": "Bomber ceket",
+   "family": "outerwear",
+   "app_categories": [
+    "gunluk_ceket"
+   ]
+  },
+  "cardigan": {
+   "name_tr": "Hırka",
+   "family": "outerwear",
+   "app_categories": [
+    "hirka"
+   ]
+  },
+  "vest": {
+   "name_tr": "Yelek",
+   "family": "outerwear",
+   "app_categories": [
+    "yelek"
+   ]
+  },
+  "puffer_jacket": {
+   "name_tr": "Şişme mont",
+   "family": "outerwear",
+   "app_categories": [
+    "mont"
+   ]
+  },
+  "parka": {
+   "name_tr": "Parka",
+   "family": "outerwear",
+   "app_categories": [
+    "mont"
+   ]
+  },
+  "trench_coat": {
+   "name_tr": "Trençkot",
+   "family": "outerwear",
+   "app_categories": [
+    "trenckot"
+   ]
+  },
+  "wool_coat": {
+   "name_tr": "Yün kaban",
+   "family": "outerwear",
+   "app_categories": [
+    "kaban"
+   ]
+  },
+  "raincoat": {
+   "name_tr": "Yağmurluk",
+   "family": "outerwear",
+   "app_categories": [
+    "yagmurluk"
+   ]
+  },
+  "over_knee_boot": {
+   "name_tr": "Diz üstü çizme",
+   "family": "shoes",
+   "app_categories": [
+    "bot"
+   ]
+  },
+  "knee_high_boot": {
+   "name_tr": "Diz altı çizme",
+   "family": "shoes",
+   "app_categories": [
+    "bot"
+   ]
+  },
+  "cowboy_boot": {
+   "name_tr": "Kovboy çizmesi",
+   "family": "shoes",
+   "app_categories": [
+    "bot"
+   ]
+  },
+  "ankle_boot": {
+   "name_tr": "Kısa bot",
+   "family": "shoes",
+   "app_categories": [
+    "bot"
+   ]
+  },
+  "chelsea_boot": {
+   "name_tr": "Chelsea bot",
+   "family": "shoes",
+   "app_categories": [
+    "bot"
+   ]
+  },
+  "heeled_boot": {
+   "name_tr": "Topuklu bot",
+   "family": "shoes",
+   "app_categories": [
+    "bot"
+   ]
+  },
+  "combat_boot": {
+   "name_tr": "Postal",
+   "family": "shoes",
+   "app_categories": [
+    "bot"
+   ]
+  },
+  "ugg_boot": {
+   "name_tr": "Ugg tarzı bot",
+   "family": "shoes",
+   "app_categories": [
+    "bot"
+   ]
+  },
+  "sneaker": {
+   "name_tr": "Sneaker",
+   "family": "shoes",
+   "app_categories": [
+    "spor_ayakkabi"
+   ]
+  },
+  "sport_shoe": {
+   "name_tr": "Spor ayakkabı",
+   "family": "shoes",
+   "app_categories": [
+    "spor_ayakkabi"
+   ]
+  },
+  "ballet_flat": {
+   "name_tr": "Babet",
+   "family": "shoes",
+   "app_categories": [
+    "babet"
+   ]
+  },
+  "mary_jane": {
+   "name_tr": "Mary Jane",
+   "family": "shoes",
+   "app_categories": [
+    "babet",
+    "topuklu"
+   ]
+  },
+  "loafer": {
+   "name_tr": "Loafer",
+   "family": "shoes",
+   "app_categories": [
+    "klasik_ayakkabi"
+   ]
+  },
+  "oxford": {
+   "name_tr": "Oxford",
+   "family": "shoes",
+   "app_categories": [
+    "klasik_ayakkabi"
+   ]
+  },
+  "stiletto": {
+   "name_tr": "Stiletto",
+   "family": "shoes",
+   "app_categories": [
+    "topuklu"
+   ]
+  },
+  "heeled_sandal": {
+   "name_tr": "Topuklu sandalet",
+   "family": "shoes",
+   "app_categories": [
+    "topuklu"
+   ]
+  },
+  "platform_shoe": {
+   "name_tr": "Platform ayakkabı",
+   "family": "shoes",
+   "app_categories": [
+    "topuklu",
+    "spor_ayakkabi",
+    "sandalet"
+   ]
+  },
+  "sandal": {
+   "name_tr": "Sandalet",
+   "family": "shoes",
+   "app_categories": [
+    "sandalet"
+   ]
+  },
+  "slide": {
+   "name_tr": "Terlik",
+   "family": "shoes",
+   "app_categories": [
+    "sandalet"
+   ]
+  },
+  "handbag": {
+   "name_tr": "El çantası",
+   "family": "bag",
+   "app_categories": [
+    "canta"
+   ]
+  },
+  "shoulder_bag": {
+   "name_tr": "Omuz çantası",
+   "family": "bag",
+   "app_categories": [
+    "canta"
+   ]
+  },
+  "crossbody_bag": {
+   "name_tr": "Çapraz çanta",
+   "family": "bag",
+   "app_categories": [
+    "canta"
+   ]
+  },
+  "tote_bag": {
+   "name_tr": "Tote çanta",
+   "family": "bag",
+   "app_categories": [
+    "canta"
+   ]
+  },
+  "clutch": {
+   "name_tr": "Clutch",
+   "family": "bag",
+   "app_categories": [
+    "canta"
+   ]
+  },
+  "straw_bag": {
+   "name_tr": "Hasır çanta",
+   "family": "bag",
+   "app_categories": [
+    "canta"
+   ]
+  },
+  "belt_bag": {
+   "name_tr": "Bel çantası",
+   "family": "bag",
+   "app_categories": [
+    "canta"
+   ]
+  },
+  "backpack": {
+   "name_tr": "Sırt çantası",
+   "family": "bag",
+   "app_categories": [
+    "sirt_cantasi"
+   ]
+  },
+  "baseball_cap": {
+   "name_tr": "Beyzbol şapkası",
+   "family": "accessory",
+   "app_categories": [
+    "sapka"
+   ]
+  },
+  "sun_hat": {
+   "name_tr": "Geniş kenarlı şapka",
+   "family": "accessory",
+   "app_categories": [
+    "sapka"
+   ]
+  },
+  "beanie": {
+   "name_tr": "Bere",
+   "family": "accessory",
+   "app_categories": [
+    "bere"
+   ]
+  },
+  "scarf": {
+   "name_tr": "Atkı",
+   "family": "accessory",
+   "app_categories": [
+    "atki"
+   ]
+  },
+  "gloves": {
+   "name_tr": "Eldiven",
+   "family": "accessory",
+   "app_categories": [
+    "eldiven"
+   ]
+  },
+  "silk_scarf": {
+   "name_tr": "İpek fular",
+   "family": "accessory",
+   "app_categories": [
+    "fular"
+   ]
+  },
+  "sunglasses": {
+   "name_tr": "Güneş gözlüğü",
+   "family": "accessory",
+   "app_categories": [
+    "gozluk"
+   ]
+  },
+  "belt": {
+   "name_tr": "Kemer",
+   "family": "accessory",
+   "app_categories": [
+    "kemer"
+   ]
+  },
+  "statement_necklace": {
+   "name_tr": "İddialı kolye",
+   "family": "accessory",
+   "app_categories": [
+    "taki"
+   ]
+  },
+  "fine_necklace": {
+   "name_tr": "İnce kolye",
+   "family": "accessory",
+   "app_categories": [
+    "taki"
+   ]
+  },
+  "earrings": {
+   "name_tr": "Küpe",
+   "family": "accessory",
+   "app_categories": [
+    "taki"
+   ]
+  },
+  "bracelet": {
+   "name_tr": "Bileklik",
+   "family": "accessory",
+   "app_categories": [
+    "taki"
+   ]
+  },
+  "watch": {
+   "name_tr": "Saat",
+   "family": "accessory",
+   "app_categories": []
+  },
+  "tights": {
+   "name_tr": "Külotlu çorap",
+   "family": "accessory",
+   "app_categories": []
+  },
+  "socks": {
+   "name_tr": "Görünür çorap",
+   "family": "accessory",
+   "app_categories": []
+  }
+ },
+ "groups": {
+  "any": {
+   "name_tr": "Herhangi bir parça",
+   "types": [
+    "skinny_trousers",
+    "slim_trousers",
+    "straight_trousers",
+    "wide_leg_trousers",
+    "palazzo_trousers",
+    "bootcut_trousers",
+    "flare_trousers",
+    "mom_jeans",
+    "barrel_trousers",
+    "baggy_trousers",
+    "joggers",
+    "cigarette_trousers",
+    "cargo_trousers",
+    "leggings",
+    "shorts",
+    "a_line_skirt",
+    "pencil_skirt",
+    "pleated_skirt",
+    "slip_skirt",
+    "denim_skirt",
+    "slip_dress",
+    "knit_dress",
+    "wrap_dress",
+    "bodycon_dress",
+    "a_line_dress",
+    "shirt_dress",
+    "flowy_dress",
+    "jumpsuit",
+    "t_shirt",
+    "polo_shirt",
+    "shirt",
+    "blouse",
+    "corset_top",
+    "sweater",
+    "turtleneck",
+    "sweatshirt",
+    "hoodie",
+    "tank_top",
+    "blazer",
+    "denim_jacket",
+    "leather_jacket",
+    "suede_jacket",
+    "bomber_jacket",
+    "cardigan",
+    "vest",
+    "puffer_jacket",
+    "parka",
+    "trench_coat",
+    "wool_coat",
+    "raincoat",
+    "over_knee_boot",
+    "knee_high_boot",
+    "cowboy_boot",
+    "ankle_boot",
+    "chelsea_boot",
+    "heeled_boot",
+    "combat_boot",
+    "ugg_boot",
+    "sneaker",
+    "sport_shoe",
+    "ballet_flat",
+    "mary_jane",
+    "loafer",
+    "oxford",
+    "stiletto",
+    "heeled_sandal",
+    "platform_shoe",
+    "sandal",
+    "slide",
+    "handbag",
+    "shoulder_bag",
+    "crossbody_bag",
+    "tote_bag",
+    "clutch",
+    "straw_bag",
+    "belt_bag",
+    "backpack",
+    "baseball_cap",
+    "sun_hat",
+    "beanie",
+    "scarf",
+    "gloves",
+    "silk_scarf",
+    "sunglasses",
+    "belt",
+    "statement_necklace",
+    "fine_necklace",
+    "earrings",
+    "bracelet",
+    "watch",
+    "tights",
+    "socks"
+   ]
+  },
+  "clothing": {
+   "name_tr": "Herhangi bir kıyafet",
+   "types": [
+    "skinny_trousers",
+    "slim_trousers",
+    "straight_trousers",
+    "wide_leg_trousers",
+    "palazzo_trousers",
+    "bootcut_trousers",
+    "flare_trousers",
+    "mom_jeans",
+    "barrel_trousers",
+    "baggy_trousers",
+    "joggers",
+    "cigarette_trousers",
+    "cargo_trousers",
+    "leggings",
+    "shorts",
+    "a_line_skirt",
+    "pencil_skirt",
+    "pleated_skirt",
+    "slip_skirt",
+    "denim_skirt",
+    "slip_dress",
+    "knit_dress",
+    "wrap_dress",
+    "bodycon_dress",
+    "a_line_dress",
+    "shirt_dress",
+    "flowy_dress",
+    "jumpsuit",
+    "t_shirt",
+    "polo_shirt",
+    "shirt",
+    "blouse",
+    "corset_top",
+    "sweater",
+    "turtleneck",
+    "sweatshirt",
+    "hoodie",
+    "tank_top",
+    "blazer",
+    "denim_jacket",
+    "leather_jacket",
+    "suede_jacket",
+    "bomber_jacket",
+    "cardigan",
+    "vest",
+    "puffer_jacket",
+    "parka",
+    "trench_coat",
+    "wool_coat",
+    "raincoat"
+   ]
+  },
+  "bottom": {
+   "name_tr": "Herhangi bir alt",
+   "types": [
+    "skinny_trousers",
+    "slim_trousers",
+    "straight_trousers",
+    "wide_leg_trousers",
+    "palazzo_trousers",
+    "bootcut_trousers",
+    "flare_trousers",
+    "mom_jeans",
+    "barrel_trousers",
+    "baggy_trousers",
+    "joggers",
+    "cigarette_trousers",
+    "cargo_trousers",
+    "leggings",
+    "shorts",
+    "a_line_skirt",
+    "pencil_skirt",
+    "pleated_skirt",
+    "slip_skirt",
+    "denim_skirt"
+   ]
+  },
+  "narrow_trousers": {
+   "name_tr": "Dar pantolonlar",
+   "types": [
+    "skinny_trousers",
+    "slim_trousers",
+    "cigarette_trousers",
+    "leggings"
+   ]
+  },
+  "wide_trousers": {
+   "name_tr": "Geniş pantolonlar",
+   "types": [
+    "wide_leg_trousers",
+    "palazzo_trousers",
+    "flare_trousers",
+    "baggy_trousers",
+    "barrel_trousers"
+   ]
+  },
+  "boots": {
+   "name_tr": "Botlar ve çizmeler",
+   "types": [
+    "over_knee_boot",
+    "knee_high_boot",
+    "cowboy_boot",
+    "ankle_boot",
+    "chelsea_boot",
+    "heeled_boot",
+    "combat_boot",
+    "ugg_boot"
+   ]
+  },
+  "tall_boots": {
+   "name_tr": "Uzun çizmeler",
+   "types": [
+    "over_knee_boot",
+    "knee_high_boot",
+    "cowboy_boot"
+   ]
+  },
+  "short_boots": {
+   "name_tr": "Kısa botlar",
+   "types": [
+    "ankle_boot",
+    "chelsea_boot",
+    "heeled_boot",
+    "combat_boot"
+   ]
+  },
+  "chunky_shoes": {
+   "name_tr": "Kalın tabanlı ayakkabılar",
+   "types": [
+    "combat_boot",
+    "platform_shoe",
+    "ugg_boot"
+   ]
+  },
+  "delicate_shoes": {
+   "name_tr": "Zarif ayakkabılar",
+   "types": [
+    "stiletto",
+    "heeled_sandal",
+    "ballet_flat",
+    "mary_jane"
+   ]
+  },
+  "heels": {
+   "name_tr": "Topuklular",
+   "types": [
+    "stiletto",
+    "heeled_sandal",
+    "heeled_boot"
+   ]
+  },
+  "athletic_shoes": {
+   "name_tr": "Spor ayakkabılar",
+   "types": [
+    "sneaker",
+    "sport_shoe"
+   ]
+  },
+  "open_shoes": {
+   "name_tr": "Açık ayakkabılar",
+   "types": [
+    "sandal",
+    "slide",
+    "heeled_sandal"
+   ]
+  },
+  "tailored_outerwear": {
+   "name_tr": "Terzi işi dış giyim",
+   "types": [
+    "blazer",
+    "wool_coat",
+    "trench_coat"
+   ]
+  },
+  "short_jackets": {
+   "name_tr": "Kısa ceketler",
+   "types": [
+    "denim_jacket",
+    "leather_jacket",
+    "suede_jacket",
+    "bomber_jacket"
+   ]
+  },
+  "knitwear": {
+   "name_tr": "Trikolar",
+   "types": [
+    "sweater",
+    "turtleneck",
+    "cardigan",
+    "knit_dress"
+   ]
+  },
+  "sporty_tops": {
+   "name_tr": "Spor üstler",
+   "types": [
+    "sweatshirt",
+    "hoodie"
+   ]
+  },
+  "jewelry": {
+   "name_tr": "Takılar",
+   "types": [
+    "statement_necklace",
+    "fine_necklace",
+    "earrings",
+    "bracelet"
+   ]
+  },
+  "cold_accessories": {
+   "name_tr": "Kışlık aksesuarlar",
+   "types": [
+    "beanie",
+    "scarf",
+    "gloves"
+   ]
+  },
+  "small_bags": {
+   "name_tr": "Küçük çantalar",
+   "types": [
+    "handbag",
+    "shoulder_bag",
+    "crossbody_bag",
+    "clutch"
+   ]
+  },
+  "trousers": {
+   "name_tr": "Pantolon",
+   "types": [
+    "skinny_trousers",
+    "slim_trousers",
+    "straight_trousers",
+    "wide_leg_trousers",
+    "palazzo_trousers",
+    "bootcut_trousers",
+    "flare_trousers",
+    "mom_jeans",
+    "barrel_trousers",
+    "baggy_trousers",
+    "joggers",
+    "cigarette_trousers",
+    "cargo_trousers",
+    "leggings"
+   ]
+  },
+  "shorts": {
+   "name_tr": "Şort",
+   "types": [
+    "shorts"
+   ]
+  },
+  "skirt": {
+   "name_tr": "Etek",
+   "types": [
+    "a_line_skirt",
+    "pencil_skirt",
+    "pleated_skirt",
+    "slip_skirt",
+    "denim_skirt"
+   ]
+  },
+  "dress": {
+   "name_tr": "Elbise",
+   "types": [
+    "slip_dress",
+    "knit_dress",
+    "wrap_dress",
+    "bodycon_dress",
+    "a_line_dress",
+    "shirt_dress",
+    "flowy_dress",
+    "jumpsuit"
+   ]
+  },
+  "top": {
+   "name_tr": "Üst",
+   "types": [
+    "t_shirt",
+    "polo_shirt",
+    "shirt",
+    "blouse",
+    "corset_top",
+    "sweater",
+    "turtleneck",
+    "sweatshirt",
+    "hoodie",
+    "tank_top"
+   ]
+  },
+  "outerwear": {
+   "name_tr": "Dış giyim",
+   "types": [
+    "blazer",
+    "denim_jacket",
+    "leather_jacket",
+    "suede_jacket",
+    "bomber_jacket",
+    "cardigan",
+    "vest",
+    "puffer_jacket",
+    "parka",
+    "trench_coat",
+    "wool_coat",
+    "raincoat"
+   ]
+  },
+  "shoes": {
+   "name_tr": "Ayakkabı",
+   "types": [
+    "over_knee_boot",
+    "knee_high_boot",
+    "cowboy_boot",
+    "ankle_boot",
+    "chelsea_boot",
+    "heeled_boot",
+    "combat_boot",
+    "ugg_boot",
+    "sneaker",
+    "sport_shoe",
+    "ballet_flat",
+    "mary_jane",
+    "loafer",
+    "oxford",
+    "stiletto",
+    "heeled_sandal",
+    "platform_shoe",
+    "sandal",
+    "slide"
+   ]
+  },
+  "bag": {
+   "name_tr": "Çanta",
+   "types": [
+    "handbag",
+    "shoulder_bag",
+    "crossbody_bag",
+    "tote_bag",
+    "clutch",
+    "straw_bag",
+    "belt_bag",
+    "backpack"
+   ]
+  },
+  "accessory": {
+   "name_tr": "Aksesuar",
+   "types": [
+    "baseball_cap",
+    "sun_hat",
+    "beanie",
+    "scarf",
+    "gloves",
+    "silk_scarf",
+    "sunglasses",
+    "belt",
+    "statement_necklace",
+    "fine_necklace",
+    "earrings",
+    "bracelet",
+    "watch",
+    "tights",
+    "socks"
+   ]
+  }
+ },
+ "attributes": {
+  "length": {
+   "mini": "Diz üstü",
+   "midi": "Diz ile bilek arası",
+   "maxi": "Bilek ve altı",
+   "cropped": "Kısa kesim"
+  },
+  "volume": {
+   "fitted": "Vücuda oturan",
+   "regular": "Normal",
+   "oversized": "Bol"
+  },
+  "fabric": {
+   "leather": "Deri",
+   "suede": "Süet",
+   "denim": "Denim",
+   "knit": "Triko",
+   "satin": "Saten / ipek",
+   "cotton": "Pamuklu örme",
+   "poplin": "Poplin",
+   "wool": "Yün kumaş",
+   "linen": "Keten",
+   "puffer": "Şişme naylon",
+   "chiffon": "Şifon / dantel",
+   "tailoring": "Takım kumaşı",
+   "sweat": "Sweat / polar",
+   "corduroy": "Fitilli kadife",
+   "velvet": "Kadife",
+   "tweed": "Tüvit",
+   "sequin": "Pullu / parlak"
+  },
+  "weight": {
+   "light": "İnce",
+   "medium": "Orta",
+   "heavy": "Kalın"
+  },
+  "pattern": {
+   "solid": "Düz",
+   "striped": "Çizgili",
+   "plaid": "Kareli",
+   "floral": "Çiçekli",
+   "polka_dot": "Puantiyeli",
+   "graphic": "Baskılı",
+   "patterned": "Herhangi bir desen"
+  },
+  "color": {
+   "black": "Siyah",
+   "white": "Beyaz",
+   "cream": "Krem",
+   "grey": "Gri",
+   "beige": "Bej",
+   "brown": "Kahverengi",
+   "tan": "Taba",
+   "navy": "Lacivert",
+   "denim_blue": "Kot mavisi",
+   "khaki": "Haki",
+   "blue": "Mavi",
+   "light_blue": "Açık mavi",
+   "turquoise": "Turkuaz",
+   "green": "Yeşil",
+   "olive": "Zeytin yeşili",
+   "mint": "Açık yeşil",
+   "yellow": "Sarı",
+   "mustard": "Hardal",
+   "orange": "Turuncu",
+   "red": "Kırmızı",
+   "burgundy": "Bordo",
+   "pink": "Pembe",
+   "powder": "Pudra",
+   "fuchsia": "Fuşya",
+   "purple": "Mor",
+   "lilac": "Lila",
+   "neutral": "Nötr renkler",
+   "pastel": "Pasteller",
+   "vivid": "Canlı renkler",
+   "earth": "Toprak tonları",
+   "dark": "Koyu tonlar",
+   "light": "Açık tonlar"
+  }
+ },
+ "fabric_weight": {
+  "leather": "heavy",
+  "suede": "medium",
+  "denim": "medium",
+  "knit": "heavy",
+  "satin": "light",
+  "cotton": "light",
+  "poplin": "light",
+  "wool": "heavy",
+  "linen": "light",
+  "puffer": "heavy",
+  "chiffon": "light",
+  "tailoring": "medium",
+  "sweat": "medium",
+  "corduroy": "heavy",
+  "velvet": "heavy",
+  "tweed": "heavy",
+  "sequin": "medium"
+ },
+ "color_of_app": {
+  "siyah": "black",
+  "antrasit": "grey",
+  "gri": "grey",
+  "açık gri": "grey",
+  "beyaz": "white",
+  "krem": "cream",
+  "bej": "beige",
+  "taş": "beige",
+  "kahverengi": "brown",
+  "taba": "tan",
+  "lacivert": "navy",
+  "kot mavisi": "denim_blue",
+  "haki": "khaki",
+  "mavi": "blue",
+  "açık mavi": "light_blue",
+  "turkuaz": "turquoise",
+  "yeşil": "green",
+  "zeytin yeşili": "olive",
+  "açık yeşil": "mint",
+  "sarı": "yellow",
+  "hardal": "mustard",
+  "turuncu": "orange",
+  "kırmızı": "red",
+  "bordo": "burgundy",
+  "pembe": "pink",
+  "pudra": "powder",
+  "fuşya": "fuchsia",
+  "mor": "purple",
+  "lila": "lilac"
+ },
+ "color_groups": {
+  "neutral": [
+   "black",
+   "white",
+   "cream",
+   "grey",
+   "beige",
+   "brown",
+   "tan",
+   "navy",
+   "denim_blue",
+   "khaki"
+  ],
+  "pastel": [
+   "light_blue",
+   "mint",
+   "pink",
+   "powder",
+   "lilac"
+  ],
+  "vivid": [
+   "blue",
+   "turquoise",
+   "green",
+   "yellow",
+   "orange",
+   "red",
+   "fuchsia",
+   "purple"
+  ],
+  "earth": [
+   "beige",
+   "brown",
+   "tan",
+   "khaki",
+   "olive",
+   "mustard",
+   "burgundy",
+   "cream"
+  ],
+  "dark": [
+   "black",
+   "navy",
+   "brown",
+   "burgundy",
+   "olive",
+   "purple"
+  ],
+  "light": [
+   "white",
+   "cream",
+   "beige",
+   "light_blue",
+   "mint",
+   "powder",
+   "lilac",
+   "pink"
+  ]
+ },
+ "styles": [
+  "old_money",
+  "minimalist",
+  "casual",
+  "smart_casual",
+  "streetwear",
+  "sporty_chic",
+  "clean_girl",
+  "coquette",
+  "preppy",
+  "bohemian",
+  "classic",
+  "elegant",
+  "grunge",
+  "y2k",
+  "vintage",
+  "romantic",
+  "business_casual",
+  "quiet_luxury"
+ ],
+ "seasons": [
+  "spring",
+  "summer",
+  "autumn",
+  "winter"
+ ]
+}

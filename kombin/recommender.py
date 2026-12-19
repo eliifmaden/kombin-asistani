@@ -22,6 +22,8 @@ stil seçimi daraltılır, "üşümek istemiyorum" kombini daha soğuk havaya g�
 Aşama 5: geri bildirimle öğrenme (feedback.py) — kişisel tercih bileşeni öğrenilen modelden
 gelir (ağırlığı geri bildirim arttıkça %5 → %25), beğenilmeyen kombin tekrar önerilmez,
 "ince/kalın kaldı" kişisel sıcaklık ayarını, "fazla resmi/gündelik" stilin hedef resmiyetini kaydırır.
+Stil bilgisi (fashion.py): paça-ayakkabı, hacim, kumaş, desen ve uzunluk kuralları "fashion" bileşenini oluşturur;
+parçanın kesimi ve kumaşı görüntü vektöründen tahmin edilir (garments.py). Kurallar yasak değil, sıralama ölçütüdür.
 Aşama 6: takvim etkinlikleri (events.py) — kullanıcı stil amacı seçmediyse stiller günün etkinliklerinden gelir
 (ana etkinlik 2 alternatif, spor/davet gibi kıyafet değiştirilen diğerleri 1'er); iş görüşmesi biraz daha resmî,
 akşam yemeği biraz daha rahat, cenaze sade renkler, gezi rahat parçalar ister. Kayda yalnızca tür ve saat girer.
@@ -37,6 +39,7 @@ from itertools import product
 import numpy as np
 
 from . import events as E
+from . import fashion as FA
 from . import intents as I
 from .feedback import FAVORITE_PULL, LearnedModel, PreferenceLearner, feature_label
 from .colors import color_info, outfit_color_analysis, pair_harmony
@@ -44,8 +47,9 @@ from .taxonomy import (BAG_CATEGORIES, COLD_ACCESSORIES, OUTFIT_SLOTS, SEASON_TY
                        STYLE_FORMALITY, STYLES, SUN_ACCESSORIES, season_of)
 from .wardrobe import Item
 
-WEIGHTS = {"weather": 0.30, "style": 0.25, "color": 0.25, "novelty": 0.15, "preference": 0.05}
+WEIGHTS = {"weather": 0.26, "style": 0.23, "color": 0.16, "fashion": 0.17, "novelty": 0.13, "preference": 0.05}
 TOP_K_PER_SLOT = 7
+FASHION_CANDIDATES = 400        # stil bilgisi, diğer ölçütlerde öne çıkan bu kadar adaya uygulanır (hız)
 OVERLAP_PENALTY = 0.08          # çeşitlilik: zaten seçilmiş kombinle ortak her parça için
 OUTER_REQUIRED_BELOW = 14.0     # °C altında dış giyim zorunlu (varsa)
 OUTER_FORBIDDEN_ABOVE = 23.0    # °C üstünde dış giyim yok (yağmurluk hariç)
@@ -64,6 +68,8 @@ SCARF_BELOW = 13.0              # bunun altında atkı
 COLD_ACCESSORY_MAX_TEMP = 16.0  # bunun üstünde kalın aksesuar (warmth ≥ 2) hiç önerilmez
 SUN_ACCESSORY_ABOVE = 18.0      # güneşli ve bundan sıcaksa güneş gözlüğü
 HAT_ABOVE = 24.0                # güneşli ve bundan sıcaksa şapka (günlük / spor)
+
+ACCESSORY_FASHION = 0.2          # aksesuar seçiminde stil bilgisinin payı (uyarsa +, uymazsa −)
 
 # Favori kombinlerin tercih puanı (Aşama 5'ten beri öğrenilen tercihle birleşir: feedback.FAVORITE_PULL)
 PREFERENCE_NEUTRAL = 0.5
@@ -173,6 +179,8 @@ class Context:
     weather_desc: str | None = None    # "parçalı bulutlu" gibi
     weather_note: str | None = None    # ör. "Hava durumu alınamadı; mevsim ortalaması kullanıldı."
     sunny: bool | None = None          # Aşama 3: güneş gözlüğü / şapka için (None = bilinmiyor)
+    humidity: float | None = None      # bağıl nem (%) ve dışarı çıkış saati: kumaş kuralları için
+    start_hour: int | None = None
     intents: list = field(default_factory=list)   # Aşama 4: ["rahat", "usumek_istemiyorum", ...]
     personal_offset: float = 0.0                  # Aşama 5: geri bildirimden öğrenilen (°C, + → daha kalın)
     events: list = field(default_factory=list)    # Aşama 6: [{"kind", "start", "end", "all_day", "online"}]
@@ -220,6 +228,7 @@ class Outfit:
     recommendation_id: int | None = None
     accessories: list = field(default_factory=list)   # Aşama 3: kombinin çekirdeğine dahil değil
     favorite: bool = False
+    fashion_style: str | None = None                  # stil bilgisi: "old_money", "smart_casual"... (fashion.py)
 
     @property
     def signature(self) -> str:
@@ -258,6 +267,7 @@ class Recommender:
         self.db = db
         self.wardrobe = wardrobe
         self.learner = PreferenceLearner(db, wardrobe)     # Aşama 5
+        self._views: dict = {}                             # stil bilgisi: parça görünümleri (öneriler arasında saklanır)
 
     # ================================================================ ayarlar / favoriler
     @property
@@ -329,10 +339,14 @@ class Recommender:
         return score
 
     # ================================================================ puanlama
+    def _engine(self, ctx: Context) -> "FA.StyleEngine":
+        return FA.StyleEngine(ctx, comfort="rahat" in ctx.intents, views=self._views)
+
     def score_outfit(self, items: list[Item], style: str, ctx: Context, item_last: dict, outfit_last: dict,
                      prefs: RepeatPrefs | None = None, favorites: set | None = None,
-                     model: LearnedModel | None = None,
-                     plan: "E.EventPlan | None" = None) -> tuple[float, dict, dict]:
+                     model: LearnedModel | None = None, plan: "E.EventPlan | None" = None,
+                     engine: "FA.StyleEngine | None" = None, fashion: bool = True) -> tuple[float, dict, dict]:
+        """fashion=False: stil bilgisi sonradan `apply_fashion` ile eklenecek (adaylar önce hızlıca elenir)."""
         prefs = prefs or RepeatPrefs()
         favorites = favorites or set()
         plan = plan if plan is not None else ctx.event_plan()
@@ -398,7 +412,7 @@ class Recommender:
         else:
             preference = PREFERENCE_FAVORITE if favorite else PREFERENCE_NEUTRAL
 
-        comps = {"weather": weather, "style": max(0.0, style_score), "color": color["score"],
+        comps = {"weather": weather, "style": max(0.0, style_score), "color": color["score"], "fashion": FA.NEUTRAL,
                  "novelty": max(0.0, novelty), "preference": preference}
         # --- giyinme amacı (Aşama 4): rahatlık ve renklilik bileşenleri (+ etkinliğin gerektirdikleri)
         if "rahat" in intents:
@@ -416,23 +430,36 @@ class Recommender:
             comps["sober"] = 1.0 - min(1.0, info["vivid"] / SOBER_VIVID_LIMIT)
             weights = {**{k: v * (1 - SOBER_WEIGHT) for k, v in weights.items()}, "sober": SOBER_WEIGHT}
         total = sum(weights[k] * v for k, v in comps.items())
+        info["fashion_weight"] = weights["fashion"]
+        if fashion:
+            total = self.apply_fashion(total, items, style, comps, info, engine or self._engine(ctx))
         return total, comps, info
+
+    @staticmethod
+    def apply_fashion(total: float, items, style: str, comps: dict, info: dict, engine: "FA.StyleEngine") -> float:
+        """Stil bilgisi bileşenini hesaplar ve toplam puanı günceller."""
+        score = engine.evaluate(items, style).score
+        total += info["fashion_weight"] * (score - comps["fashion"])
+        comps["fashion"] = score
+        return total
 
     # ================================================================ aksesuarlar
     def _pick_accessories(self, items: list[Item], style: str, ctx: Context, accessories: list[Item],
-                          item_last: dict, prefs: RepeatPrefs, used: dict) -> tuple[list[Item], list[str]]:
+                          item_last: dict, prefs: RepeatPrefs, used: dict,
+                          engine: "FA.StyleEngine | None" = None) -> tuple[list[Item], list[str]]:
         """Kombine uygun aksesuarları seçer. `used`: bu öneri turunda kullanılanlar (çeşitlilik)."""
         if not accessories:
             return [], []
         temp, _ = ctx.effective_temperature()
         core_colors = [it.primary_color for it in items]
+        engine = engine or self._engine(ctx)
 
         def score(a: Item) -> float:
             color_fit = float(np.mean([pair_harmony(a.primary_color, c) for c in core_colors]))
             novelty = 1 - prefs.item_penalty(item_last.get(a.id))
             vivid = 0.15 if ("renkli" in ctx.intents and not color_info(a.primary_color).neutral) else 0.0
             return (0.45 * self._style_closeness(a, style) + 0.35 * color_fit + 0.2 * novelty
-                    - 0.15 * used.get(a.id, 0) + vivid)
+                    + ACCESSORY_FASHION * engine.accessory_fit(a, items) - 0.15 * used.get(a.id, 0) + vivid)
 
         def best(categories) -> Item | None:
             pool = [a for a in accessories if a.category in categories]
@@ -507,6 +534,7 @@ class Recommender:
         reasons.extend(self._explain_learned(outfit, ctx, info, model))
         if c["style"] < 0.45:
             reasons.append(f"ℹ️ Gardırobunuzda {outfit.style_tr.lower()} stile uygun parça az; en yakın seçenek bu.")
+        reasons.extend(self._explain_fashion(info))
         reasons.append(f"🎨 {info['color_note']}.")
         if info.get("favorite"):
             reasons.append("⭐ Favori kombinleriniz arasında.")
@@ -520,6 +548,22 @@ class Recommender:
         else:
             reasons.append("✨ Bu parçaları son günlerde giymediniz.")
         return reasons
+
+    @staticmethod
+    def _explain_fashion(info: dict) -> list[str]:
+        """Stil bilgisi: kombinin moda stili, en güçlü uyum nedeni ve giyerken işe yarayacak tek ipucu."""
+        v = info.get("verdict")
+        if v is None:
+            return []
+        out = []
+        if v.style:
+            out.append(f"👗 Bu kombinin tarzı: {FA.style_name(v.style)}.")
+        if v.good:
+            a, b = v.good["items"]
+            out.append(f"🪡 {a.name} ve {b.name}: {v.good['rule']['rule']}")
+        if v.tip:
+            out.append(f"✂️ İpucu: {v.tip['text']}")
+        return out
 
     @staticmethod
     def _explain_events(outfit: Outfit, ctx: Context, info: dict) -> list[str]:
@@ -615,7 +659,7 @@ class Recommender:
     def _usable(self, ctx: Context) -> dict:
         temp, _ = ctx.effective_temperature()
         by_slot: dict[str, list[Item]] = {s: [] for s in (*OUTFIT_SLOTS, "accessory")}
-        for it in self.wardrobe.list_items():
+        for it in self.wardrobe.ensure_traits(self.wardrobe.list_items()):      # kesim / kumaş bilgisi eksikse tamamla
             if it.slot in by_slot:
                 by_slot[it.slot].append(it)
         usable = {}
@@ -658,6 +702,7 @@ class Recommender:
         if not ((usable["top"] and usable["bottom"]) or usable["dress"]):
             raise ValueError("Kombin için gardıropta en az 1 üst + 1 alt ya da 1 elbise olmalı.")
         outer_required = temp < OUTER_REQUIRED_BELOW and bool(usable["outer"])
+        engine = self._engine(ctx)
 
         chosen: list[Outfit] = []
         acc_used: dict = {}
@@ -678,7 +723,7 @@ class Recommender:
             for base, sh, ou in product(bases, shoes, outer_opts):
                 items = base + [x for x in (sh, ou) if x is not None]
                 score, comps, info = self.score_outfit(items, style, ctx, item_last, outfit_last, prefs,
-                                                       favorites, model, plan)
+                                                       favorites, model, plan, fashion=False)
                 candidates.append((score, items, comps, info))
             # Katı tekrar modu: bekleme süresi dolmamış kombinleri çıkar (başka seçenek varsa)
             if prefs.strict:
@@ -686,6 +731,10 @@ class Recommender:
                 candidates = fresh or candidates
             # Aşama 5: beğenilmediği söylenen kombin önerilmez (başka seçenek varsa)
             candidates = [c for c in candidates if not c[3].get("disliked")] or candidates
+            candidates.sort(key=lambda c: -c[0])
+            # Stil bilgisi: öne çıkan adaylara uygulanır, sonra yeniden sıralanır
+            candidates = [(self.apply_fashion(s, its, style, comps, info, engine), its, comps, info)
+                          for s, its, comps, info in candidates[:FASHION_CANDIDATES]]
             candidates.sort(key=lambda c: -c[0])
 
             picked = 0
@@ -707,7 +756,7 @@ class Recommender:
                 if picked > 0 and comps["style"] < MIN_STYLE_FOR_ALTERNATIVE:
                     continue        # ek alternatif o stilde değilse göstermek yerine az sayıda öner
                 outfit = self._build_outfit(items, style, score, comps, info, ctx, prefs,
-                                            usable["accessory"], item_last, acc_used, model)
+                                            usable["accessory"], item_last, acc_used, model, engine)
                 chosen.append(outfit)
                 chosen_sigs.add(sig)
                 chosen_ids.append({it.id for it in items})
@@ -719,13 +768,15 @@ class Recommender:
         return chosen
 
     def _build_outfit(self, items, style, score, comps, info, ctx, prefs, accessories, item_last, acc_used,
-                      model: LearnedModel | None = None) -> Outfit:
+                      model: LearnedModel | None = None, engine: "FA.StyleEngine | None" = None) -> Outfit:
+        engine = engine or self._engine(ctx)
+        verdict = info["verdict"] = engine.evaluate(items, style, notes=True)
         outfit = Outfit(items=sorted(items, key=lambda it: SLOT_ORDER[it.slot]), style=style,
                         score=round(score, 4), components={k: round(v, 3) for k, v in comps.items()},
-                        favorite=info.get("favorite", False))
+                        favorite=info.get("favorite", False), fashion_style=verdict.style)
         outfit.reasons = self._explain(outfit, ctx, info, prefs, model)
         outfit.accessories, acc_reasons = self._pick_accessories(items, style, ctx, accessories,
-                                                                 item_last, prefs, acc_used)
+                                                                 item_last, prefs, acc_used, engine)
         outfit.reasons[1:1] = acc_reasons      # hava satırından hemen sonra
         return outfit
 
@@ -747,6 +798,7 @@ class Recommender:
         outer_required = temp < OUTER_REQUIRED_BELOW and bool(usable["outer"])
 
         rows = self.db.query("SELECT o.item_ids FROM favorites f JOIN outfits o ON o.id = f.outfit_id")
+        engine = self._engine(ctx)
         scored = []
         for r in rows:
             items = [self.wardrobe.get(i) for i in json.loads(r["item_ids"])]
@@ -762,7 +814,7 @@ class Recommender:
             if style_filter and style not in style_filter:
                 continue                                   # bugün başka bir stil isteniyor
             score, comps, info = self.score_outfit(items, style, ctx, item_last, outfit_last, prefs, favorites,
-                                                   model, plan)
+                                                   model, plan, engine)
             if prefs.blocked(info["outfit_days_ago"], favorite=True):
                 continue
             if info.get("disliked"):
@@ -771,7 +823,7 @@ class Recommender:
         scored.sort(key=lambda s: -s[0])
         acc_used: dict = {}
         out = [self._build_outfit(items, style, score, comps, info, ctx, prefs, usable["accessory"],
-                                  item_last, acc_used, model)
+                                  item_last, acc_used, model, engine)
                for score, items, style, comps, info in scored[:n]]
         if save:
             for o in out:

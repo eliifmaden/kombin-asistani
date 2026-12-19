@@ -1,0 +1,1255 @@
+{
+ "pairs": [
+  {
+   "rule_id": "CPAIR_001",
+   "category": "color_pair",
+   "item_1": {
+    "color": "black"
+   },
+   "item_2": {
+    "color": "white"
+   },
+   "compatibility": 5,
+   "relation": "neutral_contrast",
+   "reason": "En yüksek açıklık farkı net ve zamansız bir çerçeve kurar.",
+   "metal": "both"
+  },
+  {
+   "rule_id": "CPAIR_002",
+   "category": "color_pair",
+   "item_1": {
+    "color": "black"
+   },
+   "item_2": {
+    "color": "grey"
+   },
+   "compatibility": 4,
+   "relation": "neutral_tonal",
+   "reason": "Gri, siyahın sertliğini ara ton olarak yumuşatır.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_003",
+   "category": "color_pair",
+   "item_1": {
+    "color": "black"
+   },
+   "item_2": {
+    "color": "beige"
+   },
+   "compatibility": 5,
+   "relation": "neutral_contrast",
+   "reason": "Sıcak bej siyahı gündüze taşır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_004",
+   "category": "color_pair",
+   "item_1": {
+    "color": "black"
+   },
+   "item_2": {
+    "color": "cream"
+   },
+   "compatibility": 5,
+   "relation": "neutral_contrast",
+   "reason": "Krem, beyazdan daha yumuşak bir karşıtlık verir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_005",
+   "category": "color_pair",
+   "item_1": {
+    "color": "black"
+   },
+   "item_2": {
+    "color": "brown"
+   },
+   "compatibility": 3,
+   "relation": "neutral_tonal",
+   "reason": "Aralarında belirgin açıklık veya doku farkı varsa zengin, yoksa kararsız görünür.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_006",
+   "category": "color_pair",
+   "item_1": {
+    "color": "black"
+   },
+   "item_2": {
+    "color": "navy"
+   },
+   "compatibility": 3,
+   "relation": "neutral_tonal",
+   "reason": "İki koyu ton ancak doku farkıyla ayrışır.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_007",
+   "category": "color_pair",
+   "item_1": {
+    "color": "black"
+   },
+   "item_2": {
+    "color": "red"
+   },
+   "compatibility": 4,
+   "relation": "accent",
+   "reason": "Siyah zemin kırmızının sıcaklığını keskinleştirir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_008",
+   "category": "color_pair",
+   "item_1": {
+    "color": "black"
+   },
+   "item_2": {
+    "color": "pink"
+   },
+   "compatibility": 4,
+   "relation": "accent",
+   "reason": "Pembe siyahı yumuşatır, siyah pembeyi olgunlaştırır.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_009",
+   "category": "color_pair",
+   "item_1": {
+    "color": "black"
+   },
+   "item_2": {
+    "color": "denim_blue"
+   },
+   "compatibility": 4,
+   "relation": "neutral_tonal",
+   "reason": "Denimin yıpranmış yüzeyi siyahın düz alanına derinlik katar.",
+   "metal": "both"
+  },
+  {
+   "rule_id": "CPAIR_010",
+   "category": "color_pair",
+   "item_1": {
+    "color": "white"
+   },
+   "item_2": {
+    "color": "navy"
+   },
+   "compatibility": 5,
+   "relation": "neutral_contrast",
+   "reason": "Denizci geleneğinden gelen temiz ve soğuk bir karşıtlıktır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_011",
+   "category": "color_pair",
+   "item_1": {
+    "color": "white"
+   },
+   "item_2": {
+    "color": "beige"
+   },
+   "compatibility": 5,
+   "relation": "neutral_tonal",
+   "reason": "Düşük karşıtlık ferah ve sakin bir yaz tonu kurar.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_012",
+   "category": "color_pair",
+   "item_1": {
+    "color": "white"
+   },
+   "item_2": {
+    "color": "denim_blue"
+   },
+   "compatibility": 5,
+   "relation": "neutral_contrast",
+   "reason": "Mat mavi, beyazı günlük hâle getirir.",
+   "metal": "both"
+  },
+  {
+   "rule_id": "CPAIR_013",
+   "category": "color_pair",
+   "item_1": {
+    "color": "white"
+   },
+   "item_2": {
+    "color": "green"
+   },
+   "compatibility": 4,
+   "relation": "accent",
+   "reason": "Beyaz yeşilin tazeliğini öne çıkarır.",
+   "metal": "both"
+  },
+  {
+   "rule_id": "CPAIR_014",
+   "category": "color_pair",
+   "item_1": {
+    "color": "white"
+   },
+   "item_2": {
+    "color": "red"
+   },
+   "compatibility": 4,
+   "relation": "accent",
+   "reason": "Beyaz kırmızıyı hafifletir ve yaza uyarlar.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_015",
+   "category": "color_pair",
+   "item_1": {
+    "color": "white"
+   },
+   "item_2": {
+    "color": "light_blue"
+   },
+   "compatibility": 5,
+   "relation": "tonal",
+   "reason": "Gökyüzü tonu beyazla aynı ferahlıkta kalır.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_016",
+   "category": "color_pair",
+   "item_1": {
+    "color": "grey"
+   },
+   "item_2": {
+    "color": "navy"
+   },
+   "compatibility": 5,
+   "relation": "neutral_tonal",
+   "reason": "İkisi de soğuk kökenlidir ve iş kıyafetinde sakin durur.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_017",
+   "category": "color_pair",
+   "item_1": {
+    "color": "grey"
+   },
+   "item_2": {
+    "color": "pink"
+   },
+   "compatibility": 5,
+   "relation": "accent",
+   "reason": "Gri pembenin şekerli yanını alır.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_018",
+   "category": "color_pair",
+   "item_1": {
+    "color": "grey"
+   },
+   "item_2": {
+    "color": "burgundy"
+   },
+   "compatibility": 5,
+   "relation": "accent",
+   "reason": "Soğuk gri zemin bordoyu derinleştirir.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_019",
+   "category": "color_pair",
+   "item_1": {
+    "color": "grey"
+   },
+   "item_2": {
+    "color": "lilac"
+   },
+   "compatibility": 4,
+   "relation": "tonal",
+   "reason": "Lila, grinin içindeki soğuk morumsu tonu ortaya çıkarır.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_020",
+   "category": "color_pair",
+   "item_1": {
+    "color": "grey"
+   },
+   "item_2": {
+    "color": "yellow"
+   },
+   "compatibility": 4,
+   "relation": "accent",
+   "reason": "Sarı grinin kasvetini küçük bir alanla dağıtır.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_021",
+   "category": "color_pair",
+   "item_1": {
+    "color": "grey"
+   },
+   "item_2": {
+    "color": "beige"
+   },
+   "compatibility": 3,
+   "relation": "neutral_tonal",
+   "reason": "Bej pembemsi veya taşa yakınsa uyar, sarımsıysa gri morarır.",
+   "metal": "both"
+  },
+  {
+   "rule_id": "CPAIR_022",
+   "category": "color_pair",
+   "item_1": {
+    "color": "beige"
+   },
+   "item_2": {
+    "color": "brown"
+   },
+   "compatibility": 5,
+   "relation": "tonal",
+   "reason": "Aynı sıcak ailenin açık ve koyusu doğal bir geçiş verir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_023",
+   "category": "color_pair",
+   "item_1": {
+    "color": "beige"
+   },
+   "item_2": {
+    "color": "navy"
+   },
+   "compatibility": 5,
+   "relation": "neutral_contrast",
+   "reason": "Kum ve deniz karşıtlığı sıcak-soğuk dengesini nötr biçimde kurar.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_024",
+   "category": "color_pair",
+   "item_1": {
+    "color": "beige"
+   },
+   "item_2": {
+    "color": "burgundy"
+   },
+   "compatibility": 5,
+   "relation": "accent",
+   "reason": "Bordo bejin düzlüğüne sıcak bir derinlik ekler.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_025",
+   "category": "color_pair",
+   "item_1": {
+    "color": "beige"
+   },
+   "item_2": {
+    "color": "olive"
+   },
+   "compatibility": 5,
+   "relation": "earth",
+   "reason": "İkisi de doğadan gelen kırık sarı alt tonu taşır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_026",
+   "category": "color_pair",
+   "item_1": {
+    "color": "beige"
+   },
+   "item_2": {
+    "color": "light_blue"
+   },
+   "compatibility": 4,
+   "relation": "warm_cool",
+   "reason": "Soluk mavi beji serinletir, ikisi de düşük doygunluktadır.",
+   "metal": "both"
+  },
+  {
+   "rule_id": "CPAIR_027",
+   "category": "color_pair",
+   "item_1": {
+    "color": "beige"
+   },
+   "item_2": {
+    "color": "powder"
+   },
+   "compatibility": 4,
+   "relation": "tonal",
+   "reason": "Pudra ten tonuna yakın olduğu için beji kesintisiz sürdürür.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_028",
+   "category": "color_pair",
+   "item_1": {
+    "color": "cream"
+   },
+   "item_2": {
+    "color": "brown"
+   },
+   "compatibility": 5,
+   "relation": "tonal",
+   "reason": "Sütlü kahve etkisi kışın yumuşak bir derinlik sağlar.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_029",
+   "category": "color_pair",
+   "item_1": {
+    "color": "cream"
+   },
+   "item_2": {
+    "color": "tan"
+   },
+   "compatibility": 5,
+   "relation": "tonal",
+   "reason": "Deri tonundaki taba, kreme sıcak bir bitiş verir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_030",
+   "category": "color_pair",
+   "item_1": {
+    "color": "cream"
+   },
+   "item_2": {
+    "color": "burgundy"
+   },
+   "compatibility": 5,
+   "relation": "accent",
+   "reason": "Krem bordonun ağırlığını açar.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_031",
+   "category": "color_pair",
+   "item_1": {
+    "color": "cream"
+   },
+   "item_2": {
+    "color": "green"
+   },
+   "compatibility": 4,
+   "relation": "accent",
+   "reason": "Sıcak krem orman yeşilini yumuşatır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_032",
+   "category": "color_pair",
+   "item_1": {
+    "color": "cream"
+   },
+   "item_2": {
+    "color": "mustard"
+   },
+   "compatibility": 4,
+   "relation": "analogous",
+   "reason": "Hardal kremin içindeki sarıyı büyütür.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_033",
+   "category": "color_pair",
+   "item_1": {
+    "color": "brown"
+   },
+   "item_2": {
+    "color": "light_blue"
+   },
+   "compatibility": 5,
+   "relation": "complementary",
+   "reason": "Kahve koyu bir turuncudur, açık mavi onun serin karşıtıdır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_034",
+   "category": "color_pair",
+   "item_1": {
+    "color": "brown"
+   },
+   "item_2": {
+    "color": "denim_blue"
+   },
+   "compatibility": 5,
+   "relation": "complementary",
+   "reason": "Deri ve denim ilişkisi aynı turuncu-mavi karşıtlığına dayanır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_035",
+   "category": "color_pair",
+   "item_1": {
+    "color": "brown"
+   },
+   "item_2": {
+    "color": "pink"
+   },
+   "compatibility": 4,
+   "relation": "analogous",
+   "reason": "Pembe kahvenin içindeki kızıllığı öne çıkarır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_036",
+   "category": "color_pair",
+   "item_1": {
+    "color": "brown"
+   },
+   "item_2": {
+    "color": "powder"
+   },
+   "compatibility": 5,
+   "relation": "tonal",
+   "reason": "Pudra ve kahve aynı kızıl kökenin açık ve koyusudur.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_037",
+   "category": "color_pair",
+   "item_1": {
+    "color": "brown"
+   },
+   "item_2": {
+    "color": "orange"
+   },
+   "compatibility": 4,
+   "relation": "analogous",
+   "reason": "Yanık turuncu kahvenin doygun hâlidir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_038",
+   "category": "color_pair",
+   "item_1": {
+    "color": "brown"
+   },
+   "item_2": {
+    "color": "turquoise"
+   },
+   "compatibility": 4,
+   "relation": "complementary",
+   "reason": "Toprak zemin turkuaz takı veya fulara sahne olur.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_039",
+   "category": "color_pair",
+   "item_1": {
+    "color": "tan"
+   },
+   "item_2": {
+    "color": "navy"
+   },
+   "compatibility": 5,
+   "relation": "complementary",
+   "reason": "Parlak deri tonu lacivertin ciddiyetini ısıtır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_040",
+   "category": "color_pair",
+   "item_1": {
+    "color": "tan"
+   },
+   "item_2": {
+    "color": "olive"
+   },
+   "compatibility": 5,
+   "relation": "earth",
+   "reason": "Safari ailesinin iki temel tonudur.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_041",
+   "category": "color_pair",
+   "item_1": {
+    "color": "navy"
+   },
+   "item_2": {
+    "color": "red"
+   },
+   "compatibility": 4,
+   "relation": "accent",
+   "reason": "Koyu mavi kırmızıyı çevreleyip olgunlaştırır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_042",
+   "category": "color_pair",
+   "item_1": {
+    "color": "navy"
+   },
+   "item_2": {
+    "color": "pink"
+   },
+   "compatibility": 5,
+   "relation": "accent",
+   "reason": "Lacivert pembeye siyahtan daha yumuşak bir zemin sunar.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_043",
+   "category": "color_pair",
+   "item_1": {
+    "color": "navy"
+   },
+   "item_2": {
+    "color": "mustard"
+   },
+   "compatibility": 5,
+   "relation": "complementary",
+   "reason": "Koyu mavi ile kırılmış sarı karşıt ama sakin bir çifttir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_044",
+   "category": "color_pair",
+   "item_1": {
+    "color": "navy"
+   },
+   "item_2": {
+    "color": "burgundy"
+   },
+   "compatibility": 4,
+   "relation": "tonal",
+   "reason": "İki koyu mücevher tonu açık bir parçayla ayrıldığında zengindir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_045",
+   "category": "color_pair",
+   "item_1": {
+    "color": "navy"
+   },
+   "item_2": {
+    "color": "light_blue"
+   },
+   "compatibility": 5,
+   "relation": "monochrome",
+   "reason": "Aynı mavinin iki ucu boyu uzatan bir ton merdiveni kurar.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_046",
+   "category": "color_pair",
+   "item_1": {
+    "color": "navy"
+   },
+   "item_2": {
+    "color": "green"
+   },
+   "compatibility": 4,
+   "relation": "analogous",
+   "reason": "Koyu yeşil ve lacivert komşu soğuk tonlardır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_047",
+   "category": "color_pair",
+   "item_1": {
+    "color": "denim_blue"
+   },
+   "item_2": {
+    "color": "tan"
+   },
+   "compatibility": 5,
+   "relation": "complementary",
+   "reason": "Taba kemer ve ayakkabı denimin klasik bitiricisidir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_048",
+   "category": "color_pair",
+   "item_1": {
+    "color": "denim_blue"
+   },
+   "item_2": {
+    "color": "red"
+   },
+   "compatibility": 4,
+   "relation": "accent",
+   "reason": "Orta mavi kırmızıyı günlük bir dile çeker.",
+   "metal": "both"
+  },
+  {
+   "rule_id": "CPAIR_049",
+   "category": "color_pair",
+   "item_1": {
+    "color": "denim_blue"
+   },
+   "item_2": {
+    "color": "yellow"
+   },
+   "compatibility": 4,
+   "relation": "complementary",
+   "reason": "Sarı, mavinin serinliğine yaz enerjisi katar.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_050",
+   "category": "color_pair",
+   "item_1": {
+    "color": "khaki"
+   },
+   "item_2": {
+    "color": "white"
+   },
+   "compatibility": 5,
+   "relation": "neutral_contrast",
+   "reason": "Beyaz hakiyi askerî çağrışımdan uzaklaştırır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_051",
+   "category": "color_pair",
+   "item_1": {
+    "color": "khaki"
+   },
+   "item_2": {
+    "color": "burgundy"
+   },
+   "compatibility": 4,
+   "relation": "earth",
+   "reason": "Kırmızı-yeşil karşıtlığının kırılmış hâlidir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_052",
+   "category": "color_pair",
+   "item_1": {
+    "color": "khaki"
+   },
+   "item_2": {
+    "color": "black"
+   },
+   "compatibility": 4,
+   "relation": "neutral_tonal",
+   "reason": "Siyah hakiyi şehir kombinine taşır.",
+   "metal": "both"
+  },
+  {
+   "rule_id": "CPAIR_053",
+   "category": "color_pair",
+   "item_1": {
+    "color": "olive"
+   },
+   "item_2": {
+    "color": "burgundy"
+   },
+   "compatibility": 4,
+   "relation": "complementary",
+   "reason": "Düşük doygunluk kırmızı-yeşil çiftini sonbahar tonuna çevirir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_054",
+   "category": "color_pair",
+   "item_1": {
+    "color": "olive"
+   },
+   "item_2": {
+    "color": "pink"
+   },
+   "compatibility": 4,
+   "relation": "complementary",
+   "reason": "Yumuşak pembe zeytinin sertliğini kırar.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_055",
+   "category": "color_pair",
+   "item_1": {
+    "color": "olive"
+   },
+   "item_2": {
+    "color": "cream"
+   },
+   "compatibility": 5,
+   "relation": "earth",
+   "reason": "Krem zeytine ışık verir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_056",
+   "category": "color_pair",
+   "item_1": {
+    "color": "olive"
+   },
+   "item_2": {
+    "color": "mustard"
+   },
+   "compatibility": 4,
+   "relation": "analogous",
+   "reason": "Ortak sarı alt ton sonbahar yaprağı etkisi yaratır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_057",
+   "category": "color_pair",
+   "item_1": {
+    "color": "green"
+   },
+   "item_2": {
+    "color": "pink"
+   },
+   "compatibility": 4,
+   "relation": "complementary",
+   "reason": "Koyu yeşil ve açık pembe açıklık farkı sayesinde dengelenir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_058",
+   "category": "color_pair",
+   "item_1": {
+    "color": "green"
+   },
+   "item_2": {
+    "color": "red"
+   },
+   "compatibility": 2,
+   "relation": "complementary",
+   "reason": "Tam doygun hâlleri birbirini titreştirir ve yılbaşı çağrışımı yapar.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_059",
+   "category": "color_pair",
+   "item_1": {
+    "color": "green"
+   },
+   "item_2": {
+    "color": "blue"
+   },
+   "compatibility": 3,
+   "relation": "analogous",
+   "reason": "Komşu tonlardır ama açıklıkları farklı olmalıdır.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_060",
+   "category": "color_pair",
+   "item_1": {
+    "color": "mint"
+   },
+   "item_2": {
+    "color": "lilac"
+   },
+   "compatibility": 4,
+   "relation": "pastel",
+   "reason": "Aynı düşük doygunlukta iki soğuk pasteldir.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_061",
+   "category": "color_pair",
+   "item_1": {
+    "color": "mint"
+   },
+   "item_2": {
+    "color": "powder"
+   },
+   "compatibility": 4,
+   "relation": "pastel",
+   "reason": "Soğuk ve sıcak pastel eşit açıklıkta buluşur.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_062",
+   "category": "color_pair",
+   "item_1": {
+    "color": "pink"
+   },
+   "item_2": {
+    "color": "red"
+   },
+   "compatibility": 4,
+   "relation": "monochrome",
+   "reason": "Pembe kırmızının açık tonudur, alt ton aynı olmalıdır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_063",
+   "category": "color_pair",
+   "item_1": {
+    "color": "pink"
+   },
+   "item_2": {
+    "color": "burgundy"
+   },
+   "compatibility": 5,
+   "relation": "monochrome",
+   "reason": "Aynı renk ailesinin en açık ve en koyu ucu derinlik verir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_064",
+   "category": "color_pair",
+   "item_1": {
+    "color": "pink"
+   },
+   "item_2": {
+    "color": "orange"
+   },
+   "compatibility": 3,
+   "relation": "analogous",
+   "reason": "Sıcak pembe ile uyar, soğuk pembe turuncuyu kirletir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_065",
+   "category": "color_pair",
+   "item_1": {
+    "color": "pink"
+   },
+   "item_2": {
+    "color": "light_blue"
+   },
+   "compatibility": 4,
+   "relation": "pastel",
+   "reason": "Sıcak ve soğuk pastel aynı açıklıkta dengelenir.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_066",
+   "category": "color_pair",
+   "item_1": {
+    "color": "powder"
+   },
+   "item_2": {
+    "color": "grey"
+   },
+   "compatibility": 5,
+   "relation": "tonal",
+   "reason": "Pudra griyi ısıtır, gri pudranın tatlılığını azaltır.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_067",
+   "category": "color_pair",
+   "item_1": {
+    "color": "powder"
+   },
+   "item_2": {
+    "color": "burgundy"
+   },
+   "compatibility": 5,
+   "relation": "monochrome",
+   "reason": "Açık ve koyu gül tonları akşam için yumuşak bir geçiştir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_068",
+   "category": "color_pair",
+   "item_1": {
+    "color": "lilac"
+   },
+   "item_2": {
+    "color": "purple"
+   },
+   "compatibility": 4,
+   "relation": "monochrome",
+   "reason": "Tek rengin iki basamağı ton sür ton uzar.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_069",
+   "category": "color_pair",
+   "item_1": {
+    "color": "lilac"
+   },
+   "item_2": {
+    "color": "cream"
+   },
+   "compatibility": 4,
+   "relation": "pastel",
+   "reason": "Sıcak krem lilayı solgunluktan kurtarır.",
+   "metal": "both"
+  },
+  {
+   "rule_id": "CPAIR_070",
+   "category": "color_pair",
+   "item_1": {
+    "color": "lilac"
+   },
+   "item_2": {
+    "color": "yellow"
+   },
+   "compatibility": 3,
+   "relation": "complementary",
+   "reason": "Yumuşak tonlarda bahar etkisi verir, doygun tonlarda yorar.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_071",
+   "category": "color_pair",
+   "item_1": {
+    "color": "purple"
+   },
+   "item_2": {
+    "color": "yellow"
+   },
+   "compatibility": 2,
+   "relation": "complementary",
+   "reason": "Eşit alanda iki doygun karşıt renk gözü dinlendirmez.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_072",
+   "category": "color_pair",
+   "item_1": {
+    "color": "purple"
+   },
+   "item_2": {
+    "color": "green"
+   },
+   "compatibility": 3,
+   "relation": "triadic",
+   "reason": "Biri koyulaştırılırsa mücevher tonu etkisi verir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_073",
+   "category": "color_pair",
+   "item_1": {
+    "color": "blue"
+   },
+   "item_2": {
+    "color": "orange"
+   },
+   "compatibility": 3,
+   "relation": "complementary",
+   "reason": "En güçlü sıcak-soğuk karşıtlığıdır, biri küçük alanda kalmalıdır.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_074",
+   "category": "color_pair",
+   "item_1": {
+    "color": "blue"
+   },
+   "item_2": {
+    "color": "white"
+   },
+   "compatibility": 5,
+   "relation": "neutral_contrast",
+   "reason": "Doygun mavi beyazla netleşir.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_075",
+   "category": "color_pair",
+   "item_1": {
+    "color": "red"
+   },
+   "item_2": {
+    "color": "fuchsia"
+   },
+   "compatibility": 3,
+   "relation": "analogous",
+   "reason": "Moda bloklamasında güçlüdür, sade kesim gerektirir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_076",
+   "category": "color_pair",
+   "item_1": {
+    "color": "turquoise"
+   },
+   "item_2": {
+    "color": "orange"
+   },
+   "compatibility": 2,
+   "relation": "complementary",
+   "reason": "İkisi de çok parlak olduğunda plaj havlusu etkisi yapar.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_077",
+   "category": "color_pair",
+   "item_1": {
+    "color": "turquoise"
+   },
+   "item_2": {
+    "color": "white"
+   },
+   "compatibility": 5,
+   "relation": "accent",
+   "reason": "Beyaz turkuaza Ege ferahlığı verir.",
+   "metal": "silver"
+  },
+  {
+   "rule_id": "CPAIR_078",
+   "category": "color_pair",
+   "item_1": {
+    "color": "mustard"
+   },
+   "item_2": {
+    "color": "burgundy"
+   },
+   "compatibility": 4,
+   "relation": "analogous",
+   "reason": "İki sıcak ve kırık ton sonbaharda birbirini besler.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_079",
+   "category": "color_pair",
+   "item_1": {
+    "color": "orange"
+   },
+   "item_2": {
+    "color": "white"
+   },
+   "compatibility": 4,
+   "relation": "accent",
+   "reason": "Beyaz turuncunun enerjisini hafifletir.",
+   "metal": "gold"
+  },
+  {
+   "rule_id": "CPAIR_080",
+   "category": "color_pair",
+   "item_1": {
+    "color": "yellow"
+   },
+   "item_2": {
+    "color": "light_blue"
+   },
+   "compatibility": 4,
+   "relation": "complementary",
+   "reason": "Yumuşak sarı ile mavi açık hava çağrışımı yapar.",
+   "metal": "gold"
+  }
+ ],
+ "palettes": [
+  {
+   "name_tr": "Krem merdiveni",
+   "colors": [
+    "white",
+    "cream",
+    "beige",
+    "tan"
+   ],
+   "relation": "tonal",
+   "reason": "Açıktan koyuya dört sıcak basamak, kumaş farkıyla zenginleşir."
+  },
+  {
+   "name_tr": "Mavi merdiven",
+   "colors": [
+    "light_blue",
+    "denim_blue",
+    "navy"
+   ],
+   "relation": "monochrome",
+   "reason": "Tek rengin üç açıklığı boyu uzatır."
+  },
+  {
+   "name_tr": "Sonbahar yaprağı",
+   "colors": [
+    "olive",
+    "mustard",
+    "burgundy"
+   ],
+   "relation": "earth",
+   "reason": "Ortak sarı-kızıl köken, düşük doygunluk."
+  },
+  {
+   "name_tr": "Pudra ve gri",
+   "colors": [
+    "powder",
+    "grey",
+    "white"
+   ],
+   "relation": "pastel",
+   "reason": "Tek pastel iki soğuk nötrle olgunlaşır."
+  },
+  {
+   "name_tr": "Deniz klasiği",
+   "colors": [
+    "navy",
+    "white",
+    "red"
+   ],
+   "relation": "accent",
+   "reason": "İki nötr ve küçük kırmızı vurgu."
+  },
+  {
+   "name_tr": "Toprak ve gökyüzü",
+   "colors": [
+    "brown",
+    "cream",
+    "light_blue"
+   ],
+   "relation": "complementary",
+   "reason": "Sıcak çoğunluk, serin tek nokta."
+  },
+  {
+   "name_tr": "Gece mücevheri",
+   "colors": [
+    "black",
+    "green"
+   ],
+   "relation": "accent",
+   "reason": "Koyu zemin tek doygun mücevher tonunu taşır."
+  },
+  {
+   "name_tr": "Bahar pasteli",
+   "colors": [
+    "mint",
+    "powder",
+    "white"
+   ],
+   "relation": "pastel",
+   "reason": "Eşit açıklıkta iki pastel beyazla ferahlar."
+  }
+ ],
+ "metals": [
+  {
+   "metal": "gold",
+   "name_tr": "Altın tonlu aksesuar",
+   "best_colors": [
+    "earth",
+    "cream",
+    "burgundy",
+    "navy",
+    "green",
+    "mustard"
+   ],
+   "reason": "Sarı kökenli metal sıcak alt tonu büyütür, koyu zeminde ışık noktası olur."
+  },
+  {
+   "metal": "silver",
+   "name_tr": "Gümüş tonlu aksesuar",
+   "best_colors": [
+    "grey",
+    "black",
+    "light_blue",
+    "lilac",
+    "pink",
+    "blue"
+   ],
+   "reason": "Soğuk ve beyaz parıltı mavi kökenli renkleri sürdürür."
+  },
+  {
+   "metal": "rose_gold",
+   "name_tr": "Rose gold aksesuar",
+   "best_colors": [
+    "powder",
+    "pink",
+    "brown",
+    "beige"
+   ],
+   "reason": "Pembemsi metal ten tonuna yakın renklerle birleşir."
+  },
+  {
+   "metal": "mixed",
+   "name_tr": "Karışık metal",
+   "best_colors": [
+    "black",
+    "white",
+    "denim_blue"
+   ],
+   "reason": "Nötr zeminde karışım bilinçli görünür; iki metali birden taşıyan bir parça bağlayıcı olur."
+  }
+ ]
+}
