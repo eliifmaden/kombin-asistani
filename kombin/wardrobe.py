@@ -89,6 +89,7 @@ class Wardrobe:
         self.db = db
         self.config = config
         self.tagger = tagger  # vision.ClothingTagger (yoksa tür elle seçilir)
+        self.fetch_image = None  # web: henüz inmemiş fotoğrafı getiren işlev (web/storage.py)
 
     # ------------------------------------------------------------- analiz
     def analyze(self, image, embedding=None) -> dict:
@@ -202,9 +203,9 @@ class Wardrobe:
     # ------------------------------------------------------------- kesim, boy, kalıp, kumaş
     def _traits_for(self, item: Item, user: dict | None = None) -> dict:
         def sil():
-            path = self.image_abspath(item)
+            path = self.image_file(item)
             try:
-                return G.silhouette(load_image(path)) if path and path.is_file() else None
+                return G.silhouette(load_image(path)) if path else None
             except OSError:
                 return None
         old = (item.traits or {}).get("user") if user is None else user
@@ -230,6 +231,13 @@ class Wardrobe:
 
     def image_abspath(self, item: Item) -> Path | None:
         return (self.config.data_dir / item.image_path) if item.image_path else None
+
+    def image_file(self, item: Item) -> Path | None:
+        """Parçanın diskteki fotoğrafı; web sitesinde henüz inmediyse önce indirilir. Yoksa None."""
+        path = self.image_abspath(item)
+        if path and not path.is_file() and self.fetch_image:
+            self.fetch_image(item.image_path)
+        return path if path and path.is_file() else None
 
     def summary(self) -> dict:
         rows = self.db.query("SELECT slot, COUNT(*) AS n FROM items WHERE is_active = 1 GROUP BY slot")
@@ -271,15 +279,14 @@ class Wardrobe:
         item = self.get(item_id)
         if item is None:
             raise KeyError(f"{item_id} numaralı kıyafet bulunamadı")
+        photo = self.image_file(item) if hard else None      # kayıt silinmeden önce: fotoğraf depodan da silinebilsin
         with self.db.write() as c:
             if hard:
                 c.execute("DELETE FROM items WHERE id = ?", (item_id,))
             else:
                 c.execute("UPDATE items SET is_active = 0 WHERE id = ?", (item_id,))
-        if hard and item.image_path:
-            p = self.image_abspath(item)
-            if p and p.exists():
-                p.unlink()
+        if photo:
+            photo.unlink()
 
     def restore_item(self, item_id: int) -> None:
         with self.db.write() as c:

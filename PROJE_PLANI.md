@@ -306,3 +306,12 @@ hesabıyla bağlantı, kullanıcının Google Cloud / Secrets adımlarını yapm
   stili ve hata cezası eklenir. Hiçbir kural yasak değildir. Hız için diğer ölçütlerde öne çıkan 400 adaya uygulanır.
 - **Öğrenme:** geri bildirim artık kesimi de öğrenir (`cut:` özelliği).
 - **Testler:** `tests/test_fashion.py`.
+
+## 15. Hızlı açılış
+
+- Ücretsiz sunucu uykudan uyanınca kullanıcının verisini depodan yeniden alır. Eskiden bütün fotoğraflar sırayla inmeden site
+  açılmıyordu (canlıda 50 parçayla 37 sn). Artık önce veritabanı iner; fotoğraflar ekranda istendikçe ve arka planda gelir
+  (`web/storage.py`: `pull`, `fetch`, `fetch_rest`). Depo isteği başına 0,7 sn gecikmeyle yerel ölçüm: 38,1 → 2,2 sn.
+- İnmemiş fotoğraf "silinmiş" sayılmaz; "kalıcı sil" inmemiş fotoğrafı da depodan siler; hesap silinince indirme iptal edilir.
+- Açılış 0,6 saniyeyi geçerse "Gardırobunuz hazırlanıyor" yazısı görünür; açılamazsa "Yeniden dene" düğmesi çıkar.
+- Render yeni yüklemeyi kendiliğinden almazsa: Render paneli → Manual Deploy → Deploy latest commit.

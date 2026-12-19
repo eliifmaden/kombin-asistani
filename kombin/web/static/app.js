@@ -1106,9 +1106,20 @@ function newPasswordSheet() {
 }
 
 let starting = null;
+const retryShown = () => Boolean(view.querySelector("[data-a=retry]"));       // ekranda zaten yazıyor; bildirim tekrarlamasın
 function startApp() {
   return (starting ??= (async () => {
-    meta = await api("/api/meta");
+    // Sunucu yeni uyandıysa gardırobun gelmesi birkaç saniye sürer: boş ekran yerine bilgi ver.
+    let hold = null;
+    const slow = setTimeout(() => { hold = go(`${word("Kombin")}<div class="empty rise" role="status">${icon("coat-hanger", "float")}<h2>Gardırobunuz hazırlanıyor</h2><p class="muted">Birkaç saniye sürebilir.</p></div>`); }, 600);
+    try { meta = await api("/api/meta"); }
+    catch (err) {
+      if (hold?.isConnected && !hold.classList.contains("leaving")) {
+        const s = go(`${word("Kombin")}<div class="empty rise"><h2>Gardırobunuz açılamadı</h2><p class="muted">Bağlantınızı kontrol edip yeniden deneyin.</p><button class="pill dark" data-a="retry">Yeniden dene</button></div>`);
+        tap(s.querySelector("[data-a=retry]"), () => startApp());
+      }
+      throw err;
+    } finally { clearTimeout(slow); }
     resetDay();
     chrome(true);
     const q = new URLSearchParams(location.search), want = q.get("sekme");
@@ -1126,7 +1137,7 @@ async function init() {
     // Geri çağrı içinde doğrudan supabase çağrılmaz (kilitlenir); sıraya bırakılır.
     sb.auth.onAuthStateChange((event, session) => setTimeout(() => {
       if (event === "PASSWORD_RECOVERY") newPasswordSheet();
-      if (event === "SIGNED_IN" && session && !meta) startApp().catch(fail);
+      if (event === "SIGNED_IN" && session && !meta) startApp().catch((err) => retryShown() || fail(err));
       if (event === "SIGNED_OUT") showLogin();
     }));
     const { data } = await sb.auth.getSession();
@@ -1134,4 +1145,4 @@ async function init() {
   }
   if (!meta) await startApp();
 }
-init().catch(() => toast("Site açılamadı. Bağlantınızı kontrol edip sayfayı yenileyin.", false, 10000));
+init().catch(() => retryShown() || toast("Site açılamadı. Bağlantınızı kontrol edip sayfayı yenileyin.", false, 10000));

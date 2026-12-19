@@ -5,8 +5,8 @@ Bu, Colab'daki "Drive'daki klasör" düzeninin aynısıdır; kombin paketinin ge
 
 - LocalStore: klasör doğrudan diskte durur (bilgisayarda deneme, kendi sunucunuz).
 - SupabaseStore: klasörün kalıcı kopyası Supabase Storage'da, **özel (private)** bir kovada
-  `<kullanıcı-id>/...` altında durur. Sunucu açılışta indirir, her değişiklikten sonra yalnızca
-  değişen dosyaları yükler. Kovaya yalnızca sunucu (service key ile) erişir; tarayıcı erişemez.
+  `<kullanıcı-id>/...` altında durur. Sunucu açılışta veritabanını indirir; fotoğraflar açılışı bekletmez,
+  istendikçe ve arka planda iner. Her değişiklikten sonra yalnızca değişen dosyalar yüklenir. Kovaya yalnızca sunucu (service key ile) erişir; tarayıcı erişemez.
   Ücretsiz barındırmalarda (ör. Hugging Face Spaces) disk kalıcı olmadığı için bu gereklidir.
 """
 from __future__ import annotations
@@ -20,6 +20,8 @@ from urllib.parse import quote
 USER_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 SKIP_SUFFIXES = (".tmp", "-journal", "-wal", "-shm")
 MANIFEST = ".sync_manifest.json"
+LAZY_PREFIX = "images/"        # açılışta beklenmeyen dosyalar
+BACKGROUND_WORKERS = 3
 
 
 def check_user_id(uid: str) -> str:
@@ -46,6 +48,15 @@ class LocalStore:
 
     def push(self, uid: str) -> int:
         return 0
+
+    def fetch(self, uid: str, rel: str) -> None:
+        pass                                   # dosyalar zaten diskte
+
+    def fetch_rest(self, uid: str) -> None:
+        pass
+
+    def forget_pending(self, uid: str) -> None:
+        pass
 
     def delete_all(self, uid: str) -> None:
         pass                                   # klasörü sunucu siler
@@ -75,6 +86,8 @@ class SupabaseStore:
         self.timeout = timeout
         self._headers = {"Authorization": f"Bearer {service_key}", "apikey": service_key}
         self._locks: dict[str, threading.Lock] = {}
+        self._pending: dict[str, set[str]] = {}              # henüz indirilmemiş fotoğraflar
+        self._file_locks: dict[tuple, threading.Lock] = {}
 
     def __repr__(self) -> str:          # anahtar sızmasın
         return f"SupabaseStore(bucket={self.bucket!r})"
@@ -151,19 +164,76 @@ class SupabaseStore:
         p.write_text(json.dumps(manifest), encoding="utf-8")
 
     def pull(self, uid: str) -> int:
-        """Kullanıcının uzak klasörünü indirir (sunucu bu kullanıcıyı ilk kez açarken). İndirilen dosya sayısı."""
+        """Kullanıcının uzak klasörünü hazırlar (sunucu bu kullanıcıyı ilk kez açarken). Fotoğraflar yalnızca
+        listelenir; `fetch` / `fetch_rest` indirir. Uzaktaki dosya sayısı döner."""
         with self._lock(uid):
             root = self.user_dir(uid)
             root.mkdir(parents=True, exist_ok=True)
-            n = 0
+            n, pending = 0, set()
             for path in self._list(uid):
                 rel = path[len(uid) + 1:]
                 dst = root / rel
+                if rel.startswith(LAZY_PREFIX):
+                    n += 1
+                    if not dst.is_file():                # fotoğraf dosyası hiç değişmez; varsa yeniden inmez
+                        pending.add(rel)
+                    continue
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 dst.write_bytes(self._download(path))
                 n += 1
+            self._pending[uid] = pending
             self._save_manifest(uid, self._scan(uid))
             return n
+
+    def fetch(self, uid: str, rel: str) -> None:
+        """Bekleyen bir fotoğrafı indirir (zaten indiyse bir şey yapmaz). Bekleyen dosya manifestte yoktur; bu yüzden
+        `push` onu "silinmiş" sanıp uzaktan kaldırmaz."""
+        with self._lock(uid):
+            file_lock = self._file_locks.setdefault((uid, rel), threading.Lock())
+        with file_lock:                                  # aynı fotoğraf iki kez inmesin
+            if rel not in self._pending.get(uid, ()):
+                return
+            try:
+                data = self._download(f"{uid}/{rel}")
+            except Exception:                            # geçici ağ hatası: bir kez daha dene
+                data = self._download(f"{uid}/{rel}")
+            with self._lock(uid):
+                pending = self._pending.get(uid, set())
+                if rel not in pending:                   # bu sırada hesap silindi
+                    return
+                dst = self.user_dir(uid) / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                tmp = dst.with_name(dst.name + ".tmp")
+                tmp.write_bytes(data)
+                tmp.replace(dst)
+                st = dst.stat()
+                manifest = json.loads(self._manifest_path(uid).read_text(encoding="utf-8"))
+                manifest[rel] = [st.st_size, st.st_mtime_ns]
+                self._save_manifest(uid, manifest)
+                pending.discard(rel)
+                self._file_locks.pop((uid, rel), None)
+
+    def fetch_rest(self, uid: str) -> None:
+        """Kalan fotoğrafları arka planda indirir. İnemeyen fotoğraf ekranda istendiğinde yeniden denenir."""
+        queue = sorted(self._pending.get(uid, ()))
+
+        def work():
+            while True:
+                try:
+                    rel = queue.pop()
+                except IndexError:
+                    return
+                try:
+                    self.fetch(uid, rel)
+                except Exception:
+                    pass
+        for _ in range(min(BACKGROUND_WORKERS, len(queue))):
+            threading.Thread(target=work, daemon=True).start()
+
+    def forget_pending(self, uid: str) -> None:
+        """Bekleyen indirmeleri iptal eder (hesap verisi silinirken dosya geri gelmesin)."""
+        with self._lock(uid):
+            self._pending.pop(uid, None)
 
     def push(self, uid: str) -> int:
         """Değişen / yeni dosyaları yükler, silinenleri uzaktan da siler. Yüklenen + silinen sayısı."""

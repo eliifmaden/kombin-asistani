@@ -7,6 +7,7 @@ import datetime as dt
 import io
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -519,8 +520,87 @@ class TestSupabaseStore(unittest.TestCase):
         self.assertEqual((other.user_dir("u1") / "kombin.db").read_bytes(), b"db2-longer")
         self.assertEqual(other.push("u1"), 0)
         other.delete_all("u1")
+        self.assertEqual(other._pending.get("u1", set()), set())
         self.assertEqual(self.fake.files, {})
         self.assertNotIn("service", repr(self.store))
+
+    def _remote(self, n=4):
+        self.fake.files = {"u1/kombin.db": b"db", **{f"u1/images/{i}.jpg": b"img%d" % i for i in range(n)}}
+
+    def test_photos_do_not_delay_opening(self):
+        """Açılışta yalnızca veritabanı iner; bekleyen fotoğraflar `push` sırasında uzaktan silinmez."""
+        self._remote()
+        self.assertEqual(self.store.pull("u1"), 5)
+        d = self.store.user_dir("u1")
+        self.assertTrue((d / "kombin.db").is_file())
+        self.assertFalse((d / "images" / "0.jpg").exists())
+        self.assertEqual(self.store.push("u1"), 0)
+        self.assertEqual(len(self.fake.files), 5)
+        self.store.fetch("u1", "images/0.jpg")
+        self.assertEqual((d / "images" / "0.jpg").read_bytes(), b"img0")
+        self.assertEqual(self.store.push("u1"), 0)                   # inen dosya yeniden yüklenmez
+        (d / "images" / "0.jpg").unlink()                            # inen fotoğraf silinince uzaktan da silinir
+        self.assertEqual(self.store.push("u1"), 1)
+        self.assertNotIn("u1/images/0.jpg", self.fake.files)
+        self.store.fetch("u1", "images/0.jpg")                       # silinen geri gelmez
+        self.assertFalse((d / "images" / "0.jpg").exists())
+
+    def test_rest_arrives_in_background(self):
+        self._remote(12)
+        self.store.pull("u1")
+        self.store.fetch_rest("u1")
+        end = time.time() + 10
+        while self.store._pending["u1"] and time.time() < end:
+            time.sleep(.01)
+        self.assertEqual(len(list((self.store.user_dir("u1") / "images").glob("*.jpg"))), 12)
+        self.assertEqual(self.store.push("u1"), 0)
+
+    def test_cancelled_download_writes_nothing(self):
+        """İndirme sürerken hesap verisi silinirse fotoğraf diske geri yazılmaz."""
+        self._remote(1)
+        self.store.pull("u1")
+        real = self.store._download
+
+        def slow(path):
+            data = real(path)
+            self.store.forget_pending("u1")
+            return data
+        self.store._download = slow
+        self.store.fetch("u1", "images/0.jpg")
+        self.assertFalse((self.store.user_dir("u1") / "images" / "0.jpg").exists())
+
+    def test_network_hiccup_is_retried(self):
+        self._remote(1)
+        self.store.pull("u1")
+        real, calls = self.store._download, []
+
+        def flaky(path):
+            calls.append(path)
+            if len(calls) == 1:
+                raise OSError("ağ")
+            return real(path)
+        self.store._download = flaky
+        self.store.fetch("u1", "images/0.jpg")
+        self.assertTrue((self.store.user_dir("u1") / "images" / "0.jpg").is_file())
+
+    def test_hard_delete_before_photo_arrives(self):
+        """Fotoğraf henüz inmemişken "kalıcı sil": depodaki kopya da silinir."""
+        settings = Settings(data_root=Path(self.tmp.name) / "d", supabase_url="https://x.supabase.co",
+                            supabase_anon_key="anon", supabase_service_key="service")
+        first = create_app(settings, tagger=None, store=self.store, auth=FakeAuth(), weather_http=fake_weather)
+        create_demo_wardrobe(first.state.registry.get("user-a").wardrobe)
+        first.state.registry.close_all()
+        store = SupabaseStore("https://x.supabase.co", "service", "kombin", Path(self.tmp.name) / "e", session=self.fake)
+        store.fetch_rest = lambda uid: None                          # arka plan henüz başlamadı
+        api = create_app(settings, tagger=None, store=store, auth=FakeAuth(), weather_http=fake_weather)
+        h = {"Authorization": "Bearer tok-a"}
+        with TestClient(api) as c:
+            it = api.state.registry.get("user-a").wardrobe.list_items()[0]
+            self.assertIn(f"user-a/{it.image_path}", self.fake.files)
+            before = len(self.fake.files)
+            self.assertEqual(c.delete(f"/api/items/{it.id}?hard=true&confirm=true", headers=h).status_code, 200)
+            self.assertNotIn(f"user-a/{it.image_path}", self.fake.files)
+            self.assertEqual(len(self.fake.files), before - 1)       # öteki fotoğraflar duruyor
 
     def test_bad_user_id(self):
         with self.assertRaises(ValueError):

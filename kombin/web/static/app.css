@@ -244,6 +244,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 @media (hover: hover) { .card:hover .pic { transform: translateY(-8px) scale(1.03); } }
 .empty { flex: 1; display: grid; place-content: center; justify-items: center; text-align: center; gap: 16px; padding: 40px 0; }
 .empty .i { width: 44px; height: 44px; }
+.empty .i.float { animation: float 2.4s ease-in-out infinite; }
 
 .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; }
 .entry { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 14px 0; border-bottom: 1px solid var(--line); }

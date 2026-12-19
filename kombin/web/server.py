@@ -222,6 +222,8 @@ class Registry:
                                   google_client_secret=s.google_client_secret if s.google_enabled else None,
                                   redirect_uri=s.redirect_uri, work_copy=self.store.work_copy(uid),
                                   weather_http=self.weather_http)
+        app.wardrobe.fetch_image = lambda rel: self.store.fetch(uid, rel)
+        self.store.fetch_rest(uid)
         with self._lock:
             self._apps[uid] = app
             while len(self._apps) > self.settings.max_users:
@@ -232,6 +234,7 @@ class Registry:
     def _close(self, uid: str, app: KombinApp) -> None:
         with app._lock:
             app.db.close()
+            self.store.forget_pending(uid)         # kapanan hesap için indirme sürmesin
             self.store.push(uid)
 
     def push(self, uid: str) -> None:
@@ -248,6 +251,7 @@ class Registry:
         if app is not None:
             with app._lock:
                 app.db.close()
+        self.store.forget_pending(uid)
         shutil.rmtree(self.store.user_dir(uid), ignore_errors=True)
         work = self.store.work_copy(uid)
         if work is not None:
@@ -473,8 +477,8 @@ def create_app(settings: Settings | None = None, tagger="auto", store=None, auth
         """Parçanın fotoğrafı. Zemini tarayıcı siler; sonuç tarayıcı önbelleğinde kalır."""
         with c.app._lock:
             it = c.app.wardrobe.get(item_id)
-            path = c.app.wardrobe.image_abspath(it) if it else None
-        if path is None or not path.is_file():
+        path = c.app.wardrobe.image_file(it) if it else None          # kilit dışında: inmesi sürebilir
+        if path is None:
             raise HTTPException(404, "Fotoğraf bulunamadı.")
         return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
 
